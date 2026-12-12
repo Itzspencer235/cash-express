@@ -435,7 +435,10 @@ async function bank(){try{const r=await fetch("https://api.frankfurter.dev/v2/pr
 route();chips();
 let sl="fr";try{sl=localStorage.getItem("cx-lang")||"fr"}catch(e){}setLang(["fr","en","ar"].includes(sl)?sl:"fr");
 bank();
-function initSb(){try{if(!window.supabase)return;sb=supabase.createClient(SB_URL,SB_KEY);loadAgent().catch(()=>{});who();sb.auth.onAuthStateChange((ev,session)=>{SES=session||null;if(ev==="PASSWORD_RECOVERY"){setTimeout(showNew,0);return}setTimeout(()=>render(session),0)});
+function initSb(){try{if(!window.supabase)return;sb=supabase.createClient(SB_URL,SB_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true,storageKey:"cx-agent"}});
+ /* stay logged in: renew the session whenever the page comes back to the screen */
+ const wake=()=>{if(document.visibilityState==="visible")sb.auth.getSession().then(({data})=>render(data.session)).catch(()=>{})};
+ document.addEventListener("visibilitychange",wake);addEventListener("focus",wake);loadAgent().catch(()=>{});who();sb.auth.onAuthStateChange((ev,session)=>{SES=session||null;if(ev==="PASSWORD_RECOVERY"){setTimeout(showNew,0);return}setTimeout(()=>render(session),0)});
  sb.channel("rate").on("postgres_changes",{event:"*",schema:"public",table:"rates"},()=>loadAgent()).subscribe()}catch(e){}}
 if(window.supabase)initSb();else addEventListener("load",initSb);
 }
