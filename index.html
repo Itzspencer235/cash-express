@@ -385,12 +385,14 @@ const inv=x=>x>0?String(Math.round(1/x*1e4)/1e4):"";
 const say=(m,e)=>{$("ok").textContent=m;$("ok").classList.toggle("err",!!e)};
 async function loadAgent(){if(!sb)return;const{data}=await sb.from("rates").select("*").eq("id",1).maybeSingle();
  AG=data?{r1:+data.xaf_rwf,r2:+data.rwf_xaf,active:data.active,src:"agent",at:data.updated_at}:null;pick();calc();if(!$("admin").hidden&&!own.size)fill()}
-async function who(){const{data:{session}}=await sb.auth.getSession();const u=session&&session.user;$("aIn").hidden=!u;$("aOut").hidden=!!u;if(u)$("who").textContent=u.email}
-async function publish(active){if(!sb)return say("Connexion au serveur impossible.",1);
+let SES=null,RECOV=false;
+function render(session){SES=session||null;if(RECOV)return;const u=SES&&SES.user;$("aNew").hidden=true;$("aIn").hidden=!u;$("aOut").hidden=!!u;if(u)$("who").textContent=u.email}
+async function who(){const{data:{session}}=await sb.auth.getSession();render(session)}
+async function publish(active){if(!sb)return say("Connexion au serveur impossible.",1);if(!SES){render(null);return say("Session expirée : reconnectez-vous.",1)}
  const r1=num($("r1").value),r2=num($("r2").value);if(active&&!(r1>0&&r2>0))return say("Taux invalide.",1);
  const row=active?{id:1,xaf_rwf:r1,rwf_xaf:r2,active:true}:{id:1,xaf_rwf:AG?AG.r1:B.r1,rwf_xaf:AG?AG.r2:B.r2,active:false};
  const{error}=await sb.from("rates").upsert(row);
- if(error)return say(/row-level|permission|policy/i.test(error.message)?"Ce compte n'est pas autorisé à changer le taux.":"Erreur : "+error.message,1);
+ if(error)return say(/JWT|expired/i.test(error.message)?"Session expirée : reconnectez-vous.":/row-level|permission|policy/i.test(error.message)?"Ce compte n'est pas autorisé à changer le taux.":"Erreur : "+error.message,1);
  say(active?"Publié ✓ Tous les clients voient ce taux.":"Le taux BNR est de nouveau affiché ✓");await loadAgent();fill()}
 $("save").onclick=()=>publish(true);$("useBnr").onclick=()=>publish(false);
 function creds(){const e=$("em").value.trim(),p=$("pw").value;if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(e)){say("Entrez une adresse e-mail valide.",1);$("em").focus();return null}if(p.length<6){say("Le mot de passe doit avoir au moins 6 caractères.",1);$("pw").focus();return null}return{email:e,password:p}}
@@ -402,10 +404,12 @@ $("forgot").onclick=async e=>{e.preventDefault();if(!sb)return say("Connexion au
  if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(em)){say("Entrez d'abord votre adresse e-mail ci-dessus.",1);$("em").focus();return}
  const{error}=await sb.auth.resetPasswordForEmail(em,{redirectTo:location.origin+location.pathname});
  say(error?"Erreur : "+error.message:"E-mail envoyé. Ouvrez le lien reçu pour choisir un nouveau mot de passe.",!!error)};
-function showNew(){$("admin").hidden=false;$("aOut").hidden=true;$("aIn").hidden=true;$("aNew").hidden=false;$("admin").scrollIntoView()}
+function showNew(){RECOV=true;$("admin").hidden=false;$("aOut").hidden=true;$("aIn").hidden=true;$("aNew").hidden=false;$("admin").scrollIntoView()}
 $("setpw").onclick=async()=>{const p=$("pw2").value;if(p.length<6)return say("Le mot de passe doit avoir au moins 6 caractères.",1);
- const{error}=await sb.auth.updateUser({password:p});if(error)return say("Erreur : "+error.message,1);
- $("aNew").hidden=true;say("Mot de passe changé ✓");history.replaceState(null,"","#admin");who();fill()};
+ if(!SES)return say("Le lien a expiré : demandez un nouvel e-mail avec « Mot de passe oublié ? ».",1);
+ $("setpw").disabled=true;say("Enregistrement…");const{error}=await sb.auth.updateUser({password:p});$("setpw").disabled=false;
+ if(error)return say("Erreur : "+error.message,1);
+ RECOV=false;$("pw2").value="";history.replaceState(null,"","#admin");render(SES);fill();say("Mot de passe changé ✓ Vous êtes connecté.")};
 $("logout").onclick=async e=>{e.preventDefault();await sb.auth.signOut();who();say("")};
 addEventListener("hashchange",route);
 /* scroll reveal */
@@ -431,7 +435,7 @@ async function bank(){try{const r=await fetch("https://api.frankfurter.dev/v2/pr
 route();chips();
 let sl="fr";try{sl=localStorage.getItem("cx-lang")||"fr"}catch(e){}setLang(["fr","en","ar"].includes(sl)?sl:"fr");
 bank();
-function initSb(){try{if(!window.supabase)return;sb=supabase.createClient(SB_URL,SB_KEY);loadAgent().catch(()=>{});who();sb.auth.onAuthStateChange(ev=>{if(ev==="PASSWORD_RECOVERY")showNew();else if($("aNew").hidden)who()});
+function initSb(){try{if(!window.supabase)return;sb=supabase.createClient(SB_URL,SB_KEY);loadAgent().catch(()=>{});who();sb.auth.onAuthStateChange((ev,session)=>{SES=session||null;if(ev==="PASSWORD_RECOVERY"){setTimeout(showNew,0);return}setTimeout(()=>render(session),0)});
  sb.channel("rate").on("postgres_changes",{event:"*",schema:"public",table:"rates"},()=>loadAgent()).subscribe()}catch(e){}}
 if(window.supabase)initSb();else addEventListener("load",initSb);
 }
