@@ -11,3 +11,14 @@ Landing page for the Cash Express money-transfer agency between Chad and Rwanda.
 
 Static site: open `index.html`, or host the folder on GitHub Pages, Netlify or Vercel.
 The agent can set a fallback rate at `#admin` (saved on that device only).
+
+## Transfers (agents)
+
+Agents log in at `/#admin` (Supabase Auth; access controlled by the `staff` table, roles `owner` and `agent`).
+
+- **Nouveau**: record a deposit in either direction (Tchad → Rwanda or Rwanda → Tchad). The database computes the fee and amount received and generates a unique code `CX-XXXXX`. One tap opens WhatsApp with the code for the recipient and a receipt for the sender.
+- **Payer**: look up a code, tick that the recipient's ID was checked, mark as paid. A code can never be paid twice.
+- **Tableau de bord**: today's totals and fees, cash expected in Chad and Rwanda, amounts still to pay out, searchable list. Updates live.
+- **Agents** (owner only): add, deactivate or reactivate agents. Owner can also cancel an unpaid transfer and record cash added or taken out.
+
+Customers check a transfer at `/#suivi` with their phone number **and** the code; 5 wrong tries per number lock it for an hour.

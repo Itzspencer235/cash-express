@@ -1,6 +1,6 @@
 /* Cash Express service worker: works offline, never caches live rates or logins */
-const V = "cx-v1";
-const SHELL = ["./", "index.html", "manifest.webmanifest",
+const V = "cx-v2";
+const SHELL = ["./", "index.html", "agent.js", "manifest.webmanifest",
   "icons/icon-192.png", "icons/icon-512.png", "icons/apple-touch-icon.png",
   "img/rwf-5000-stack.webp", "img/rwf-2000.webp", "img/rwf-2000-flat.webp",
   "img/rwf-1000.webp", "img/rwf-500.webp", "img/xaf-1000.webp"];

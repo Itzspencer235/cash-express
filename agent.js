@@ -1,0 +1,311 @@
+/* Cash Express – agent app: new transfer, payout, dashboard, agents.
+   Runs after index.html's script; uses window.CX (Supabase client, rates, helpers). */
+(() => {
+const $ = id => document.getElementById(id);
+const CX = window.CX;
+const esc = CX.esc, nf = CX.nf;
+const SITE = "https://cash-express.netlify.app";
+let me = null, role = null, built = false, rt = null;
+
+/* same rules as the database: Rwanda 07… → 2507…, Chad 8 digits → 235… */
+function normPhone(p) {
+  let d = String(p || "").replace(/\D/g, "").replace(/^00/, "");
+  if (d.length === 10 && d.startsWith("07")) d = "250" + d.slice(1);
+  if (d.length === 9 && d.startsWith("7")) d = "250" + d;
+  if (d.length === 8) d = "235" + d;
+  return d;
+}
+const fmtPhone = d => "+" + d;
+const when = t => new Date(t).toLocaleString("fr-FR", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
+const dirTxt = d => d === "TR" ? "Tchad → Rwanda" : "Rwanda → Tchad";
+const STAT = { available: ["Disponible", "st-ok"], paid: ["Retiré", "st-paid"], cancelled: ["Annulé", "st-can"] };
+const pill = s => `<span class="pill ${STAT[s][1]}">${STAT[s][0]}</span>`;
+const ERR = {
+  not_staff: "Ce compte n'est pas autorisé. Demandez au propriétaire de vous ajouter.",
+  bad_phone: "Numéro de téléphone invalide (expéditeur ou bénéficiaire).",
+  bad_input: "Montant ou taux invalide.",
+  out_of_range: "Montant hors de la grille : entre 25 000 et 1 000 000 FCFA.",
+  id_required: "Cochez d'abord que vous avez vérifié la pièce d'identité.",
+  not_found: "Aucun transfert avec ce code.",
+  already_paid: "Ce transfert a déjà été retiré.",
+  already_cancelled: "Ce transfert a été annulé.",
+  owner_only: "Seul le propriétaire peut faire cela.",
+  cannot_cancel: "Ce transfert ne peut plus être annulé."
+};
+const errMsg = e => { const m = (e && e.message) || ""; const k = Object.keys(ERR).find(k => m.includes(k)); return k ? ERR[k] : "Erreur : " + m; };
+const say = (el, msg, bad) => { el.textContent = msg; el.className = "msg" + (bad ? " err" : ""); };
+const wa = (phone, text) => `https://wa.me/${phone}?text=${encodeURIComponent(text)}`;
+
+/* ---------- styles ---------- */
+document.head.insertAdjacentHTML("beforeend", `<style>
+.adm.wide{max-width:980px}
+.tabs{display:flex;gap:6px;overflow-x:auto;margin:14px 0 18px;padding-bottom:2px;scrollbar-width:none}
+#admin .tabs button{flex:none;border:1.5px solid var(--line);background:none;color:var(--ink);border-radius:99px;min-height:42px;padding:0 16px;font-weight:600;margin:0}
+#admin .tabs button[aria-selected=true]{background:var(--navy);border-color:var(--navy);color:#fff}
+.pane h3{font-size:20px;margin:0 0 4px}
+.fg{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:4px 14px}
+.fg .full{grid-column:1/-1}
+.adm select{width:100%;border:1.5px solid var(--line);border-radius:10px;padding:12px;background:var(--bg);color:var(--ink);font-size:16px}
+.seg{display:grid;grid-template-columns:1fr 1fr;gap:4px;background:var(--soft);border-radius:12px;padding:4px;margin-top:6px}
+.adm .seg button{margin:0;min-height:44px;background:none;color:var(--mute);border-radius:9px}
+.adm .seg button[aria-pressed=true]{background:var(--navy);color:#fff}
+.sum{background:var(--soft);border-radius:12px;padding:12px 14px;margin-top:14px;display:grid;gap:4px;font-size:15px}
+.sum div{display:flex;justify-content:space-between;gap:10px}.sum div:last-child{font-weight:700}
+.msg{margin:12px 0 0;font-weight:600;color:#1fae4b}.msg.err{color:#e5484d}
+.done{border:2px solid #22b455;border-radius:16px;padding:18px;margin-top:16px;text-align:center}
+.done .code{font:800 clamp(30px,8vw,44px)/1 Manrope,sans-serif;letter-spacing:.06em;margin:8px 0 12px;color:var(--ink)}
+.acts{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:12px}
+#admin .acts a,#admin .acts button{display:inline-flex;align-items:center;justify-content:center;min-height:46px;padding:0 16px;border-radius:10px;font-weight:700;text-decoration:none;margin:0}
+.acts .w{background:#22b455;color:#fff}.acts .o{border:1.5px solid var(--line);color:var(--ink);background:none}
+.card2{border:1px solid var(--line);border-radius:14px;padding:16px;margin-top:14px}
+.kv{display:grid;grid-template-columns:auto 1fr;gap:6px 14px;font-size:15px}.kv dt{color:var(--mute)}.kv dd{margin:0;text-align:end;font-weight:600;overflow-wrap:anywhere}
+.pill{display:inline-block;padding:3px 10px;border-radius:99px;font-size:12.5px;font-weight:700;white-space:nowrap}
+.st-ok{background:#22b4551f;color:#178a41}.st-paid{background:var(--soft);color:var(--mute)}.st-can{background:#e5484d1f;color:#c0353a}
+#admin .chk{display:flex;gap:12px;align-items:flex-start;margin:16px 0 0;font-weight:600;color:var(--ink);font-size:15px}#admin .chk input{width:24px;height:24px;flex:none;margin:1px 0 0;padding:0;accent-color:#22b455}
+.tiles{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.tile{background:var(--soft);border-radius:12px;padding:12px}.tile span{display:block;font-size:12.5px;color:var(--mute)}.tile b{font:800 19px/1.25 Manrope,sans-serif;display:block}
+.tile.cash{background:var(--navy);color:#fff}.tile.cash span{color:#b8c0e2}
+@media(max-width:760px){.tiles{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.fg{grid-template-columns:minmax(0,1fr)}}
+.list{margin-top:10px;border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.row{display:grid;grid-template-columns:auto 1fr auto;gap:4px 12px;padding:10px 12px;border-bottom:1px solid var(--line);cursor:pointer;align-items:center}
+.row:last-child{border:0}.row:hover{background:var(--soft)}
+.row .c{font-weight:800;letter-spacing:.04em}.row small{color:var(--mute);display:block;font-size:12.5px}
+.srow{display:flex;gap:8px;align-items:center;flex-wrap:wrap;padding:10px 0;border-bottom:1px solid var(--line)}
+.srow b{flex:1;min-width:180px}.srow small{color:var(--mute)}
+.adm .mini{margin:0;min-height:38px;padding:0 12px;font-size:14px}
+</style>`);
+
+/* ---------- tabs ---------- */
+function tab(p) {
+  document.querySelectorAll("#tabs button").forEach(b => b.setAttribute("aria-selected", b.dataset.p === p));
+  document.querySelectorAll("#aIn .pane").forEach(el => el.hidden = el.id !== "p-" + p);
+  if (p === "dash") loadDash();
+  if (p === "staff") loadStaff();
+}
+$("tabs").addEventListener("click", e => { const b = e.target.closest("button[data-p]"); if (b) tab(b.dataset.p); });
+
+/* ---------- new transfer ---------- */
+let dir = "TR";
+function buildNew() {
+  $("p-new").innerHTML = `
+  <h3>Nouveau transfert</h3>
+  <div class="seg" id="nDir"><button data-d="TR" aria-pressed="true">Tchad → Rwanda</button><button data-d="RT" aria-pressed="false">Rwanda → Tchad</button></div>
+  <div class="fg">
+   <div class="full"><label for="nAmt">Montant déposé (<span id="nCur">FCFA</span>)</label><input id="nAmt" inputmode="numeric" autocomplete="off"></div>
+   <div><label for="nSp">Téléphone de l'expéditeur *</label><input id="nSp" type="tel" inputmode="tel"></div>
+   <div><label for="nSn">Nom de l'expéditeur</label><input id="nSn" autocomplete="off"></div>
+   <div><label for="nRp">Téléphone du bénéficiaire *</label><input id="nRp" type="tel" inputmode="tel"></div>
+   <div><label for="nRn">Nom du bénéficiaire</label><input id="nRn" autocomplete="off"></div>
+  </div>
+  <div class="sum" id="nSum"></div>
+  <button id="nGo">Enregistrer le transfert</button>
+  <p class="msg" id="nMsg"></p>
+  <div id="nDone"></div>`;
+  $("nDir").onclick = e => { const b = e.target.closest("button"); if (!b) return; dir = b.dataset.d;
+    $("nDir").querySelectorAll("button").forEach(x => x.setAttribute("aria-pressed", x === b)); preview(); };
+  $("nAmt").oninput = () => { const v = CX.parse($("nAmt").value); $("nAmt").value = v ? nf(v) : ""; preview(); };
+  $("nGo").onclick = createTransfer;
+  preview();
+}
+function feeFor(fcfa) { const f = CX.FEES.find(([a, b]) => fcfa >= a && (fcfa < b || (b === 1e6 && fcfa <= b))); return f ? f[2] : null; }
+function calcNew() {
+  const R = CX.R, a = CX.parse($("nAmt").value), tr = dir === "TR", rate = tr ? R.r1 : R.r2;
+  const fx = tr ? a : a * rate, f = feeFor(fx);
+  return { a, rate, cur: tr ? "FCFA" : "RWF", oc: tr ? "RWF" : "FCFA", fee: f == null ? null : Math.round(tr ? f : f / rate), get: Math.round(a * rate) };
+}
+function preview() {
+  const c = calcNew(); $("nCur").textContent = c.cur;
+  const rateTxt = dir === "TR" ? `1 FCFA = ${c.rate} RWF` : `1 RWF = ${c.rate} FCFA`;
+  $("nSum").innerHTML = !c.a ? `<div><span>Taux du jour</span><span class="num">${rateTxt}</span></div>`
+    : c.fee == null ? `<div><span>Hors grille (25 000 – 1 000 000 FCFA)</span><span></span></div>`
+    : `<div><span>Taux</span><span class="num">${rateTxt}</span></div><div><span>Frais</span><span class="num">${nf(c.fee)} ${c.cur}</span></div>
+       <div><span>Le bénéficiaire reçoit</span><span class="num">${nf(c.get)} ${c.oc}</span></div><div><span>Total à encaisser</span><span class="num">${nf(c.a + c.fee)} ${c.cur}</span></div>`;
+}
+async function createTransfer() {
+  const c = calcNew(), m = $("nMsg");
+  if (!c.a || c.fee == null) return say(m, ERR.out_of_range, 1);
+  const sp = normPhone($("nSp").value), rp = normPhone($("nRp").value);
+  if (sp.length < 11 || rp.length < 11) return say(m, ERR.bad_phone, 1);
+  $("nGo").disabled = true; say(m, "Enregistrement…");
+  const { data, error } = await CX.sb.rpc("create_transfer", { p_direction: dir, p_amount: c.a, p_rate: c.rate,
+    p_sender_phone: sp, p_recipient_phone: rp, p_sender_name: $("nSn").value.trim() || null, p_recipient_name: $("nRn").value.trim() || null });
+  $("nGo").disabled = false;
+  if (error) return say(m, errMsg(error), 1);
+  say(m, ""); showDone(data);
+}
+function messages(t) {
+  const rate = t.direction === "TR" ? `1 FCFA = ${+t.rate} RWF` : `1 RWF = ${+t.rate} FCFA`;
+  const toR = `Cash Express : ${t.recipient_name ? t.recipient_name + ", v" : "V"}ous avez reçu ${nf(t.amount_receive)} ${t.currency_receive}` +
+    `${t.sender_name ? " de " + t.sender_name : ""}.\nCode de retrait : ${t.code}\n` +
+    `Présentez ce code et une pièce d'identité à l'agence.\nSuivi : ${SITE}/#suivi`;
+  const toS = `Cash Express – Reçu\nCode : ${t.code}\nSens : ${dirTxt(t.direction)}\nMontant envoyé : ${nf(t.amount_sent)} ${t.currency_sent}\n` +
+    `Frais : ${nf(t.fee)} ${t.currency_sent}\nTotal payé : ${nf(+t.amount_sent + +t.fee)} ${t.currency_sent}\nTaux : ${rate}\n` +
+    `Bénéficiaire : ${t.recipient_name ? t.recipient_name + " · " : ""}${fmtPhone(t.recipient_phone)}\nReçoit : ${nf(t.amount_receive)} ${t.currency_receive}\n` +
+    `Date : ${when(t.created_at)}\nMerci de votre confiance.`;
+  return { toR, toS };
+}
+function showDone(t) {
+  const { toR, toS } = messages(t);
+  $("nDone").innerHTML = `<div class="done">
+    <div>Transfert enregistré · ${esc(dirTxt(t.direction))}</div>
+    <div class="code">${esc(t.code)}</div>
+    <div><b class="num">${nf(t.amount_receive)} ${esc(t.currency_receive)}</b> pour <span class="num">${esc(fmtPhone(t.recipient_phone))}</span></div>
+    <div class="acts">
+     <a class="w" href="${wa(t.recipient_phone, toR)}" target="_blank" rel="noopener">1 · Code au bénéficiaire</a>
+     <a class="w" href="${wa(t.sender_phone, toS)}" target="_blank" rel="noopener">2 · Reçu à l'expéditeur</a>
+     <button class="o" id="nAgain">Nouveau transfert</button>
+    </div></div>`;
+  $("nAgain").onclick = () => { ["nAmt", "nSp", "nSn", "nRp", "nRn"].forEach(id => $(id).value = ""); $("nDone").innerHTML = ""; preview(); $("nAmt").focus(); };
+  $("nDone").scrollIntoView({ behavior: "smooth", block: "center" });
+}
+
+/* ---------- payout ---------- */
+function buildPay() {
+  $("p-pay").innerHTML = `
+  <h3>Payer un transfert</h3>
+  <p style="color:var(--mute);margin:0 0 6px">Entrez le code que le bénéficiaire vous montre.</p>
+  <div class="fg"><div class="full"><label for="pCode">Code</label><input id="pCode" autocomplete="off" autocapitalize="characters" placeholder="CX-XXXXX" style="text-transform:uppercase;font-weight:700;letter-spacing:.08em"></div></div>
+  <button id="pFind">Chercher</button>
+  <p class="msg" id="pMsg"></p>
+  <div id="pOut"></div>`;
+  $("pFind").onclick = () => findCode($("pCode").value);
+  $("pCode").onkeydown = e => { if (e.key === "Enter") findCode($("pCode").value); };
+}
+const cleanCode = v => { v = String(v || "").toUpperCase().replace(/[^A-Z0-9]/g, "").replace(/^CX/, ""); return v ? "CX-" + v : ""; };
+async function findCode(v) {
+  const code = cleanCode(v), m = $("pMsg"); $("pOut").innerHTML = "";
+  if (code.length < 8) return say(m, "Entrez le code complet (CX- et 5 caractères).", 1);
+  say(m, "Recherche…");
+  const { data, error } = await CX.sb.from("transfers").select("*").eq("code", code).maybeSingle();
+  if (error) return say(m, errMsg(error), 1);
+  if (!data) return say(m, ERR.not_found, 1);
+  say(m, ""); showPay(data);
+}
+function showPay(t) {
+  $("pCode").value = t.code;
+  const extra = t.status === "paid" ? `<dt>Retiré</dt><dd>${esc(when(t.paid_at))} · ${esc(t.paid_by)}</dd>`
+    : t.status === "cancelled" ? `<dt>Annulé</dt><dd>${esc(when(t.cancelled_at))} · ${esc(t.cancelled_by || "")}</dd>` : "";
+  $("pOut").innerHTML = `<div class="card2">
+   <div style="display:flex;justify-content:space-between;align-items:center;gap:10px"><b style="font:800 22px Manrope,sans-serif">${esc(t.code)}</b>${pill(t.status)}</div>
+   <div style="font:800 30px/1.2 Manrope,sans-serif;margin:8px 0" class="num">${nf(t.amount_receive)} ${esc(t.currency_receive)}</div>
+   <dl class="kv">
+    <dt>Bénéficiaire</dt><dd>${esc(t.recipient_name || "—")} · ${esc(fmtPhone(t.recipient_phone))}</dd>
+    <dt>Expéditeur</dt><dd>${esc(t.sender_name || "—")} · ${esc(fmtPhone(t.sender_phone))}</dd>
+    <dt>Sens</dt><dd>${esc(dirTxt(t.direction))}</dd>
+    <dt>Envoyé</dt><dd>${nf(t.amount_sent)} ${esc(t.currency_sent)} + ${nf(t.fee)} frais</dd>
+    <dt>Enregistré</dt><dd>${esc(when(t.created_at))} · ${esc(t.created_by)}</dd>${extra}
+   </dl>
+   ${t.status === "available" ? `
+   <label class="chk"><input type="checkbox" id="pId"> J'ai vérifié la pièce d'identité du bénéficiaire et le nom correspond.</label>
+   <button id="pPay" style="width:100%">Marquer comme payé</button>
+   ${role === "owner" ? `<button id="pCancel" class="sec" style="width:100%">Annuler ce transfert</button>` : ""}` : ""}
+   <p class="msg" id="pMsg2"></p></div>`;
+  if (t.status !== "available") return;
+  $("pPay").onclick = async () => {
+    const m = $("pMsg2"); if (!$("pId").checked) return say(m, ERR.id_required, 1);
+    $("pPay").disabled = true; say(m, "Enregistrement…");
+    const { data, error } = await CX.sb.rpc("mark_paid", { p_code: t.code, p_id_checked: true });
+    $("pPay").disabled = false; if (error) return say(m, errMsg(error), 1);
+    showPay(data); say($("pMsg2"), "Payé ✓ Remettez l'argent au bénéficiaire.");
+  };
+  if ($("pCancel")) $("pCancel").onclick = async () => {
+    const m = $("pMsg2"), b = $("pCancel");
+    if (b.dataset.sure !== "1") { b.dataset.sure = "1"; b.textContent = "Confirmer l'annulation"; return say(m, "Touchez encore pour confirmer. Rendez l'argent à l'expéditeur.", 1); }
+    const { data, error } = await CX.sb.rpc("cancel_transfer", { p_code: t.code, p_note: null });
+    if (error) return say(m, errMsg(error), 1); showPay(data); say($("pMsg2"), "Transfert annulé.");
+  };
+}
+
+/* ---------- dashboard ---------- */
+function buildDash() {
+  $("p-dash").innerHTML = `
+  <h3>Aujourd'hui</h3>
+  <div class="tiles" id="dTiles"></div>
+  <h3 style="margin-top:18px">Caisse</h3>
+  <div class="tiles" id="dCash"></div>
+  <div id="dAdj"></div>
+  <h3 style="margin-top:18px">Transferts</h3>
+  <input id="dQ" placeholder="Chercher : code, téléphone ou nom" autocomplete="off">
+  <div class="list" id="dList"></div>`;
+  let tq; $("dQ").oninput = () => { clearTimeout(tq); tq = setTimeout(loadList, 300); };
+  if (role === "owner") {
+    $("dAdj").innerHTML = `<details style="margin-top:10px"><summary style="cursor:pointer;font-weight:600">Ajuster la caisse (apport ou retrait d'argent)</summary>
+     <div class="fg" style="margin-top:8px"><div><label for="aC">Pays</label><select id="aC"><option value="TD">Tchad (FCFA)</option><option value="RW">Rwanda (RWF)</option></select></div>
+     <div><label for="aA">Montant (+ apport, − retrait)</label><input id="aA" inputmode="text" placeholder="ex. 500000 ou -200000"></div>
+     <div class="full"><label for="aN">Note</label><input id="aN" placeholder="ex. Fonds de départ"></div></div>
+     <button id="aGo" class="mini">Enregistrer</button><p class="msg" id="aMsg"></p></details>`;
+    $("aGo").onclick = async () => {
+      const v = Number(String($("aA").value).replace(/[^\d-]/g, "")); if (!v) return say($("aMsg"), "Entrez un montant.", 1);
+      const { error } = await CX.sb.rpc("add_cash", { p_country: $("aC").value, p_amount: v, p_note: $("aN").value.trim() || null });
+      if (error) return say($("aMsg"), errMsg(error), 1); $("aA").value = $("aN").value = ""; say($("aMsg"), "Caisse mise à jour ✓"); loadDash();
+    };
+  }
+}
+async function loadDash() {
+  const { data: d, error } = await CX.sb.rpc("dashboard");
+  if (error) { $("dTiles").innerHTML = `<p class="msg err">${esc(errMsg(error))}</p>`; return; }
+  const T = (l, v) => `<div class="tile"><span>${l}</span><b class="num">${v}</b></div>`;
+  $("dTiles").innerHTML = T("Transferts", nf(d.today_count)) + T("Payés", nf(d.today_paid)) +
+    T("Envoyé", `${nf(d.today_sent_fcfa)} FCFA<br>${nf(d.today_sent_rwf)} RWF`) + T("Frais gagnés", `${nf(d.today_fees_fcfa)} FCFA<br>${nf(d.today_fees_rwf)} RWF`);
+  const C = (l, v, s) => `<div class="tile cash"><span>${l}</span><b class="num">${v}</b><span>${s}</span></div>`;
+  $("dCash").innerHTML = C("Caisse Tchad", nf(d.cash_td) + " FCFA", "argent qui devrait être au Tchad") + C("Caisse Rwanda", nf(d.cash_rw) + " RWF", "argent qui devrait être au Rwanda") +
+    C("À payer au Rwanda", nf(d.to_pay_rw) + " RWF", "transferts pas encore retirés") + C("À payer au Tchad", nf(d.to_pay_td) + " FCFA", "transferts pas encore retirés");
+  loadList();
+}
+async function loadList() {
+  const q = $("dQ").value.trim().replace(/[^\p{L}\p{N} +-]/gu, "");
+  let req = CX.sb.from("transfers").select("*").order("created_at", { ascending: false }).limit(50);
+  if (q) { const ph = normPhone(q), c = q.toUpperCase().replace(/^CX-?/, "");
+    req = req.or(`code.ilike.%${c}%,recipient_phone.ilike.%${ph || q}%,sender_phone.ilike.%${ph || q}%,recipient_name.ilike.%${q}%,sender_name.ilike.%${q}%`); }
+  const { data, error } = await req;
+  if (error) { $("dList").innerHTML = `<p class="msg err" style="padding:10px">${esc(errMsg(error))}</p>`; return; }
+  $("dList").innerHTML = data.length ? data.map(t => `<div class="row" data-c="${esc(t.code)}">
+    <span class="c">${esc(t.code)}</span>
+    <span><span class="num">${nf(t.amount_sent)} ${esc(t.currency_sent)} → ${nf(t.amount_receive)} ${esc(t.currency_receive)}</span><small>${esc(when(t.created_at))} · ${esc(t.recipient_name || fmtPhone(t.recipient_phone))}</small></span>
+    ${pill(t.status)}</div>`).join("") : `<p style="padding:12px;color:var(--mute);margin:0">Aucun transfert${q ? " trouvé" : " pour l'instant"}.</p>`;
+}
+document.addEventListener("click", e => { const r = e.target.closest("#dList .row"); if (r) { tab("pay"); findCode(r.dataset.c); } });
+
+/* ---------- agents (owner) ---------- */
+function buildStaff() {
+  $("p-staff").innerHTML = `
+  <h3>Agents</h3>
+  <p style="color:var(--mute);margin:0">Ajoutez l'e-mail de l'agent ici, puis il crée son compte avec cet e-mail sur cette page.</p>
+  <div class="fg"><div><label for="sE">E-mail</label><input id="sE" type="email" autocapitalize="off"></div>
+   <div><label for="sN">Nom</label><input id="sN"></div>
+   <div><label for="sR">Rôle</label><select id="sR"><option value="agent">Agent</option><option value="owner">Propriétaire</option></select></div></div>
+  <button id="sGo">Ajouter</button><p class="msg" id="sMsg"></p>
+  <div id="sList" style="margin-top:8px"></div>`;
+  $("sGo").onclick = async () => {
+    const e = $("sE").value.trim().toLowerCase(); if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(e)) return say($("sMsg"), "E-mail invalide.", 1);
+    const { error } = await CX.sb.from("staff").upsert({ email: e, name: $("sN").value.trim() || null, role: $("sR").value, active: true, added_by: me });
+    if (error) return say($("sMsg"), errMsg(error), 1); $("sE").value = $("sN").value = ""; say($("sMsg"), "Ajouté ✓"); loadStaff();
+  };
+}
+async function loadStaff() {
+  const { data, error } = await CX.sb.from("staff").select("*").order("added_at");
+  if (error) { $("sList").innerHTML = `<p class="msg err">${esc(errMsg(error))}</p>`; return; }
+  $("sList").innerHTML = data.map(s => `<div class="srow"><b>${esc(s.name || s.email)}<small style="display:block;font-weight:400">${esc(s.email)} · ${s.role === "owner" ? "Propriétaire" : "Agent"}</small></b>
+    ${pill(s.active ? "available" : "cancelled").replace("Disponible", "Actif").replace("Annulé", "Désactivé")}
+    ${s.email === me ? "" : `<button class="sec mini" data-e="${esc(s.email)}" data-a="${s.active ? 0 : 1}">${s.active ? "Désactiver" : "Réactiver"}</button>`}</div>`).join("");
+}
+document.addEventListener("click", async e => { const b = e.target.closest("#sList button[data-e]"); if (!b) return;
+  const { error } = await CX.sb.from("staff").update({ active: b.dataset.a === "1" }).eq("email", b.dataset.e);
+  if (error) say($("sMsg"), errMsg(error), 1); loadStaff(); });
+
+/* ---------- start when an agent logs in ---------- */
+async function start(u) {
+  const box = document.querySelector("#admin .adm");
+  if (!u) { box.classList.remove("wide"); me = role = null; return; }
+  me = (u.email || "").toLowerCase(); box.classList.add("wide");
+  const { data } = await CX.sb.from("staff").select("role,active,name").eq("email", me).maybeSingle();
+  role = data && data.active ? data.role : null;
+  document.querySelector('#tabs [data-p="staff"]').hidden = role !== "owner";
+  if (!built) { buildNew(); buildPay(); buildDash(); buildStaff(); built = true; } else buildDash();
+  if (!role) { $("p-new").insertAdjacentHTML("afterbegin", `<p class="msg err">${ERR.not_staff}</p>`); return; }
+  if (!rt) rt = CX.sb.channel("transfers").on("postgres_changes", { event: "*", schema: "public", table: "transfers" }, () => {
+    if (!$("p-dash").hidden) loadDash(); }).subscribe();
+}
+document.addEventListener("cx-auth", e => start(e.detail).catch(() => {}));
+if (CX.ses && CX.ses.user) start(CX.ses.user).catch(() => {});
+})();
