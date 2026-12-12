@@ -299,6 +299,12 @@ footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:16px}
     <div><label for="pw">Mot de passe</label><input id="pw" type="password" autocomplete="current-password"></div>
    </div>
    <button id="login">Se connecter</button> <button id="signup" class="sec">Créer mon compte</button>
+   <p style="margin:14px 0 0"><a href="#admin" id="forgot" style="color:var(--ink);font-weight:600">Mot de passe oublié ?</a></p>
+  </div>
+  <div id="aNew" hidden>
+   <p style="color:var(--mute)">Choisissez un nouveau mot de passe.</p>
+   <div><label for="pw2">Nouveau mot de passe</label><input id="pw2" type="password" autocomplete="new-password"></div>
+   <button id="setpw">Enregistrer le mot de passe</button>
   </div>
   <div id="aIn" hidden>
    <p style="color:var(--mute)">Connecté : <b id="who"></b> · <a href="#admin" id="logout">Se déconnecter</a></p>
@@ -392,6 +398,14 @@ $("login").onclick=async()=>{if(!sb)return say("Connexion au serveur impossible.
  if(error)return say(/confirm/i.test(error.message)?"Confirmez d'abord votre e-mail (lien reçu par e-mail).":"E-mail ou mot de passe incorrect.",1);say("");who()};
 $("signup").onclick=async()=>{if(!sb)return say("Connexion au serveur impossible.",1);const c=creds();if(!c)return;const{error}=await sb.auth.signUp({...c,options:{emailRedirectTo:location.origin+location.pathname}});
  say(error?"Erreur : "+error.message:"Compte créé. Ouvrez le lien reçu par e-mail, puis connectez-vous.",!!error)};
+$("forgot").onclick=async e=>{e.preventDefault();if(!sb)return say("Connexion au serveur impossible.",1);const em=$("em").value.trim();
+ if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(em)){say("Entrez d'abord votre adresse e-mail ci-dessus.",1);$("em").focus();return}
+ const{error}=await sb.auth.resetPasswordForEmail(em,{redirectTo:location.origin+location.pathname});
+ say(error?"Erreur : "+error.message:"E-mail envoyé. Ouvrez le lien reçu pour choisir un nouveau mot de passe.",!!error)};
+function showNew(){$("admin").hidden=false;$("aOut").hidden=true;$("aIn").hidden=true;$("aNew").hidden=false;$("admin").scrollIntoView()}
+$("setpw").onclick=async()=>{const p=$("pw2").value;if(p.length<6)return say("Le mot de passe doit avoir au moins 6 caractères.",1);
+ const{error}=await sb.auth.updateUser({password:p});if(error)return say("Erreur : "+error.message,1);
+ $("aNew").hidden=true;say("Mot de passe changé ✓");history.replaceState(null,"","#admin");who();fill()};
 $("logout").onclick=async e=>{e.preventDefault();await sb.auth.signOut();who();say("")};
 addEventListener("hashchange",route);
 /* scroll reveal */
@@ -417,7 +431,7 @@ async function bank(){try{const r=await fetch("https://api.frankfurter.dev/v2/pr
 route();chips();
 let sl="fr";try{sl=localStorage.getItem("cx-lang")||"fr"}catch(e){}setLang(["fr","en","ar"].includes(sl)?sl:"fr");
 bank();
-function initSb(){try{if(!window.supabase)return;sb=supabase.createClient(SB_URL,SB_KEY);loadAgent().catch(()=>{});who();sb.auth.onAuthStateChange(()=>who());
+function initSb(){try{if(!window.supabase)return;sb=supabase.createClient(SB_URL,SB_KEY);loadAgent().catch(()=>{});who();sb.auth.onAuthStateChange(ev=>{if(ev==="PASSWORD_RECOVERY")showNew();else if($("aNew").hidden)who()});
  sb.channel("rate").on("postgres_changes",{event:"*",schema:"public",table:"rates"},()=>loadAgent()).subscribe()}catch(e){}}
 if(window.supabase)initSb();else addEventListener("load",initSb);
 }
