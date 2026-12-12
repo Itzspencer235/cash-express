@@ -389,7 +389,7 @@ async function publish(active){if(!sb)return say("Connexion au serveur impossibl
 $("save").onclick=()=>publish(true);$("useBnr").onclick=()=>publish(false);
 $("login").onclick=async()=>{if(!sb)return say("Connexion au serveur impossible.",1);const{error}=await sb.auth.signInWithPassword({email:$("em").value.trim(),password:$("pw").value});
  if(error)return say(/confirm/i.test(error.message)?"Confirmez d'abord votre e-mail (lien reçu par e-mail).":"E-mail ou mot de passe incorrect.",1);say("");who()};
-$("signup").onclick=async()=>{if(!sb)return say("Connexion au serveur impossible.",1);const{error}=await sb.auth.signUp({email:$("em").value.trim(),password:$("pw").value,options:{emailRedirectTo:location.href.split("#")[0]+"#admin"}});
+$("signup").onclick=async()=>{if(!sb)return say("Connexion au serveur impossible.",1);const{error}=await sb.auth.signUp({email:$("em").value.trim(),password:$("pw").value,options:{emailRedirectTo:location.origin+location.pathname}});
  say(error?"Erreur : "+error.message:"Compte créé. Ouvrez le lien reçu par e-mail, puis connectez-vous.",!!error)};
 $("logout").onclick=async e=>{e.preventDefault();await sb.auth.signOut();who();say("")};
 addEventListener("hashchange",route);
