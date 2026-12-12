@@ -21,7 +21,7 @@
    PICTURE: the live calculator card floating over stacked FCFA and RWF banknotes.
    COLOUR and TYPE: deep navy ground, gold accent, white surfaces; Manrope + Inter.
    LAYOUT: sticky bar, hero, trust strip, how it works, tariffs, agencies, CTA, footer. */
-:root{color-scheme:light dark;--bg:light-dark(#f5f6fa,#070c1f);--ink:light-dark(#0d1531,#eef1fb);--mute:light-dark(#5a6383,#a3abc9);--navy:#0b1638;--navy2:#13224f;--gold:#f2b705;--gold2:#ffd54a;--card:light-dark(#ffffff,#0f1840);--line:light-dark(#e4e7f0,#223064);--soft:light-dark(#eef1f8,#0c1433)}
+:root{color-scheme:light dark;--bg:light-dark(#f5f6fa,#070c1f);--ink:light-dark(#0d1531,#eef1fb);--mute:light-dark(#5a6383,#a3abc9);--navy:#0b1638;--navy2:#13224f;--mar:#8c1d40;--mar2:#b3264f;--marI:light-dark(#9b1f45,#ff7fa3);--gold:#f2b705;--gold2:#ffd54a;--card:light-dark(#ffffff,#0f1840);--line:light-dark(#e4e7f0,#223064);--soft:light-dark(#eef1f8,#0c1433)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}html{scroll-behavior:smooth;scroll-padding-top:80px}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Inter,system-ui,sans-serif;overflow-x:clip;-webkit-font-smoothing:antialiased}
@@ -29,7 +29,11 @@ h1,h2,h3{font-family:Manrope,Inter,sans-serif;line-height:1.08;text-wrap:balance
 .band{padding:clamp(56px,8vw,112px) max(5vw,16px)}.wrap{max-width:1200px;margin:0 auto}
 button,input{font:inherit}button{cursor:pointer}:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 .num{font-variant-numeric:tabular-nums;white-space:nowrap}
-.rv{opacity:0;transform:translateY(28px);transition:opacity .8s cubic-bezier(.2,.7,.2,1),transform .8s cubic-bezier(.2,.7,.2,1)}.rv.in{opacity:1;transform:none}
+.rv{opacity:0;transform:translateY(28px);transition:opacity .8s cubic-bezier(.2,.7,.2,1),transform .8s cubic-bezier(.2,.7,.2,1);transition-delay:calc(var(--i,0)*90ms)}.rv.in{opacity:1;transform:none}
+.rv.l{transform:translateX(-48px)}.rv.r{transform:translateX(48px)}.rv.z{transform:scale(.92)}.rv.l.in,.rv.r.in,.rv.z.in{transform:none}
+.prog{position:fixed;top:0;left:0;height:3px;width:100%;z-index:60;transform-origin:0 50%;transform:scaleX(0);background:linear-gradient(90deg,var(--gold),var(--mar2));pointer-events:none}
+.sh h2::after{content:"";display:block;width:56px;height:4px;border-radius:2px;margin-top:14px;background:linear-gradient(90deg,var(--mar2),var(--gold));transform:scaleX(0);transform-origin:0 50%;transition:transform .9s .25s cubic-bezier(.2,.7,.2,1)}
+[dir=rtl] .sh h2::after{transform-origin:100% 50%}.sh.in h2::after{transform:none}
 .eyebrow{display:inline-flex;align-items:center;gap:8px;font-weight:600;font-size:14px;color:var(--gold)}
 [dir=rtl] body,[dir=rtl] h1,[dir=rtl] h2,[dir=rtl] h3,[dir=rtl] .big,[dir=rtl] .bn{font-family:Cairo,Inter,sans-serif;letter-spacing:0}[dir=rtl] .dir button,[dir=rtl] .num,[dir=rtl] .amt,[dir=rtl] .chips button,[dir=rtl] .route{direction:ltr;unicode-bidi:isolate}[dir=rtl] .step::before{right:auto;left:18px}
 img{display:block;max-width:100%}
@@ -81,9 +85,10 @@ img{display:block;max-width:100%}
 .lang button[aria-pressed=true]{background:var(--gold);color:var(--navy)}
 @media(max-width:760px){.nl a{display:none}}
 </style>
+<div class="prog" id="prog" aria-hidden="true"></div>
 <nav class="nav"><div class="wrap">
  <a class="brand" href="#top"><span class="mark"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h13l-3.5-3.5M20 16H7l3.5 3.5" fill="none" stroke="#0b1638" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span class="bn">Cash Express<small data-t="tag">Rapidité · Sûreté · Fiabilité</small></span></a>
- <div class="nl"><a href="#calc" data-t="n1">Calculateur</a><a href="#suivi" data-t="n4">Suivre</a><a href="#tarifs" data-t="n2">Tarifs</a><a href="#agences" data-t="n3">Agences</a>
+ <div class="nl"><a href="#calc" data-t="n1">Calculateur</a><a href="#suivi" data-t="n4">Suivre</a><a href="#tarifs" data-t="n2">Tarifs</a><a href="#agences" data-t="n3">Agences</a><a href="#faq" data-t="n5">FAQ</a>
   <div class="lang" role="group" aria-label="Langue"><button id="lfr" aria-pressed="true">FR</button><button id="len" aria-pressed="false">EN</button><button id="lar" aria-pressed="false" lang="ar">ع</button></div></div>
 </div></nav>
 
@@ -106,12 +111,15 @@ img{display:block;max-width:100%}
 .bg{background:var(--gold);color:var(--navy);box-shadow:0 10px 30px -10px #f2b70599}.bo{border:1px solid #ffffff40;color:#fff}
 .notes{position:absolute;inset:0;z-index:1;pointer-events:none}
 .notes>*{position:absolute;filter:drop-shadow(0 18px 30px #0008);will-change:transform}
+.hero::before{content:"";position:absolute;inset:0;z-index:0;background:linear-gradient(160deg,var(--mar2),var(--mar) 60%,#5c1029);clip-path:polygon(62% 0,100% 0,100% 100%,44% 100%);opacity:.92;pointer-events:none}
+.hero::after{content:"";position:absolute;inset:0;z-index:0;background:repeating-linear-gradient(115deg,#ffffff07 0 2px,transparent 2px 22px);clip-path:polygon(62% 0,100% 0,100% 100%,44% 100%);pointer-events:none}
+@media(max-width:900px){.hero::before,.hero::after{clip-path:polygon(0 58%,100% 44%,100% 100%,0 100%)}}
 .wave{position:relative;z-index:2;display:block;width:100%;height:70px;margin-top:clamp(40px,6vw,80px)}
-@media(max-width:900px){.hgrid{grid-template-columns:minmax(0,1fr)}.notes>:nth-child(n+3){display:none}.notes>*{opacity:.5}}
+@media(max-width:900px){.hgrid{grid-template-columns:minmax(0,1fr)}.notes{display:none}}
 </style>
 <header class="hero" id="top">
  <div class="notes" id="notes">
-  <img src="img/rwf-5000-stack.webp" alt="" style="width:240px;left:-40px;top:16%;--r:-12deg" data-sp=".25">
+  <img src="img/rwf-5000-stack.webp" alt="" style="width:200px;left:-70px;top:66%;--r:-12deg" data-sp=".18">
   <img src="img/xaf-1000.webp" alt="" style="width:200px;right:-30px;top:8%;--r:12deg;border-radius:6px" data-sp=".4">
   <img src="img/rwf-2000.webp" alt="" style="width:230px;left:36%;bottom:2%;--r:6deg;opacity:.55" data-sp=".15">
   <svg viewBox="0 0 320 160" style="width:170px;right:28%;top:2%;--r:-10deg;opacity:.35" data-sp=".55"><use href="#nX"/></svg>
@@ -182,7 +190,7 @@ label{display:block;font-weight:600;font-size:14px;margin:18px 0 8px;color:var(-
 
 <style>
 .stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;margin-top:-20px}
-.st{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:22px}
+.st{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:22px;transition:transform .3s,box-shadow .3s}.st:hover{transform:translateY(-4px);box-shadow:0 18px 36px -22px #8c1d4066}.st:nth-child(even) .ic{background:#8c1d401f}.st:nth-child(even) .ic svg{stroke:var(--marI)}
 .st b{display:block;font:800 26px/1.1 Manrope,sans-serif;margin-bottom:4px}.st span{color:var(--mute);font-size:14px}
 .st .ic{width:40px;height:40px;border-radius:10px;background:#f2b70522;display:grid;place-items:center;margin-bottom:14px}
 @media(max-width:860px){.stats{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
@@ -190,9 +198,9 @@ label{display:block;font-weight:600;font-size:14px;margin:18px 0 8px;color:var(-
 <section class="band" style="padding-top:20px;padding-bottom:0">
  <div class="wrap stats">
   <div class="st rv"><div class="ic"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#c99400" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></div><b data-t="s1b">7j/7</b><span data-t="s1s">Ouvert tous les jours</span></div>
-  <div class="st rv" style="transition-delay:.08s"><div class="ic"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#c99400" stroke-width="2.2" stroke-linecap="round"><path d="M13 2L4 14h7l-1 8 9-12h-7z"/></svg></div><b data-t="s2b">Immédiat</b><span data-t="s2s">Réception le jour même</span></div>
-  <div class="st rv" style="transition-delay:.16s"><div class="ic"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#c99400" stroke-width="2.2" stroke-linecap="round"><path d="M3 10h18M5 10v8M19 10v8M9 10v8M15 10v8M2 21h20M12 3l9 5H3z"/></svg></div><b data-t="s3b">Taux bancaire</b><span data-t="s3s">Pas le taux Google</span></div>
-  <div class="st rv" style="transition-delay:.24s"><div class="ic"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#c99400" stroke-width="2.2" stroke-linecap="round"><rect x="6" y="2" width="12" height="20" rx="2"/><path d="M11 18h2"/></svg></div><b data-t="s4b">Mobile Money</b><span data-t="s4s">Airtel Money et MTN MoMo</span></div>
+  <div class="st rv" style="--i:1"><div class="ic"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#c99400" stroke-width="2.2" stroke-linecap="round"><path d="M13 2L4 14h7l-1 8 9-12h-7z"/></svg></div><b data-t="s2b">Immédiat</b><span data-t="s2s">Réception le jour même</span></div>
+  <div class="st rv" style="--i:2"><div class="ic"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#c99400" stroke-width="2.2" stroke-linecap="round"><path d="M3 10h18M5 10v8M19 10v8M9 10v8M15 10v8M2 21h20M12 3l9 5H3z"/></svg></div><b data-t="s3b">Taux bancaire</b><span data-t="s3s">Pas le taux Google</span></div>
+  <div class="st rv" style="--i:3"><div class="ic"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#c99400" stroke-width="2.2" stroke-linecap="round"><rect x="6" y="2" width="12" height="20" rx="2"/><path d="M11 18h2"/></svg></div><b data-t="s4b">Mobile Money</b><span data-t="s4s">Airtel Money et MTN MoMo</span></div>
  </div>
 </section>
 
@@ -228,6 +236,10 @@ label{display:block;font-weight:600;font-size:14px;margin:18px 0 8px;color:var(-
 
 <style>
 .tw{position:relative;background:var(--navy);color:#fff;overflow:hidden}
+.tw::before{content:"";position:absolute;inset:0;background:linear-gradient(160deg,var(--mar2),var(--mar) 55%,#5c1029);clip-path:polygon(48% 0,100% 0,100% 100%,38% 100%);pointer-events:none}
+@media(max-width:860px){.tw::before{clip-path:polygon(0 42%,100% 34%,100% 100%,0 100%)}}
+.more{display:none;margin-top:10px;width:100%;min-height:46px;border-radius:12px;border:1px solid #ffffff40;background:#ffffff12;color:#fff;font-weight:700}
+@media(max-width:860px){.tbx.short tbody tr:nth-child(n+7):not(.on){display:none}.more{display:block}}
 .tw .sh p{color:#b8c0e2}
 .tgrid{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:clamp(28px,5vw,64px);align-items:start;position:relative;z-index:1}
 .stack{position:relative;width:min(100%,440px);aspect-ratio:1.15/1;margin:8px auto 40px}
@@ -251,7 +263,8 @@ tbody tr{transition:background .3s}tr.on td{background:#f2b7051f;color:var(--gol
    </div>
   </div>
   <div class="rv">
-   <div class="tbx"><table><thead><tr><th data-t="thA">Montant envoyé (FCFA)</th><th data-t="thF">Frais</th></tr></thead><tbody id="tb"></tbody></table></div>
+   <div class="tbx short" id="tbx"><table><thead><tr><th data-t="thA">Montant envoyé (FCFA)</th><th data-t="thF">Frais</th></tr></thead><tbody id="tb"></tbody></table></div>
+   <button class="more" id="more" data-t="mo">Voir toute la grille</button>
    <p class="nb" data-t="nb">Tarifs susceptibles de changer à tout moment. Moins de 25 000 ou plus de 1 000 000 FCFA : contactez-nous.</p>
   </div>
  </div>
@@ -259,6 +272,7 @@ tbody tr{transition:background .3s}tr.on td{background:#f2b7051f;color:var(--gol
 
 <style>
 .ags{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:20px}
+.map{display:inline-flex;align-items:center;gap:6px;margin:10px 8px 0 0;min-height:40px;padding:0 14px;border-radius:99px;background:var(--mar);color:#fff!important;font-size:14px;font-weight:700;text-decoration:none}.map:hover{background:var(--mar2)}
 .ag{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:28px;display:grid;grid-template-columns:auto 1fr;gap:18px;align-items:start;transition:transform .3s,box-shadow .3s}
 .ag:hover{transform:translateY(-4px);box-shadow:0 24px 40px -24px #0b163866}
 .ag svg.f{width:56px;height:56px;border-radius:50%;box-shadow:0 0 0 4px var(--soft)}
@@ -269,6 +283,27 @@ tbody tr{transition:background .3s}tr.on td{background:#f2b7051f;color:var(--gol
 @media(max-width:860px){.ags{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:480px){.ag{grid-template-columns:minmax(0,1fr);padding:22px}.ag svg.f{width:48px;height:48px}}
 </style>
+<style>
+.chs{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);gap:clamp(24px,4vw,56px);align-items:center}
+.chc{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:clamp(16px,2.4vw,24px)}
+.chh{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:6px 16px;margin-bottom:8px}
+.chh b{font:800 clamp(28px,3.4vw,36px)/1 Manrope,sans-serif}.chh span{font-size:14px;color:var(--mute)}
+.chg{font-weight:700;font-size:14px;padding:3px 10px;border-radius:99px}.chg.up{background:#22b4551f;color:#178a41}.chg.dn{background:#e5484d1a;color:#c0353a}
+.fig{position:relative;height:240px}.fig>svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.tip{position:absolute;top:0;transform:translateX(-50%);background:var(--navy);color:#fff;font-size:12.5px;font-weight:600;padding:5px 9px;border-radius:8px;white-space:nowrap;pointer-events:none;opacity:0;transition:opacity .15s}
+@media(max-width:860px){.chs{grid-template-columns:minmax(0,1fr)}.fig{height:200px}}
+</style>
+<section class="band" id="taux" hidden>
+ <div class="wrap chs">
+  <div class="sh rv l"><span class="eyebrow" data-t="cE">Taux bancaire</span><h2 data-t="cH">Le taux officiel, jour après jour</h2><p data-t="cS">Évolution du taux de la Banque nationale du Rwanda sur 30 jours. C'est ce taux que nous utilisons, pas celui de Google.</p></div>
+  <div class="chc rv r">
+   <div class="chh"><span data-t="cL">1 FCFA en RWF</span><span class="chg" id="chG"></span></div>
+   <div class="chh" style="margin-bottom:14px"><b class="num" id="chV"></b><span id="chD"></span></div>
+   <div class="fig" id="chF"><svg id="chS" aria-label="Courbe du taux sur 30 jours"></svg><div class="tip" id="chT"></div></div>
+  </div>
+ </div>
+</section>
+
 <style>
 .trk{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(24px,4vw,56px);align-items:start}
 .tform{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:clamp(20px,3vw,30px)}
@@ -281,7 +316,7 @@ tbody tr{transition:background .3s}tr.on td{background:#f2b7051f;color:var(--gol
 .tres.ok{background:#22b4551a;border:1px solid #22b45555}.tres.paid{background:var(--soft);border:1px solid var(--line)}.tres.bad{background:#e5484d14;border:1px solid #e5484d55;color:light-dark(#a1262b,#ff9b9e)}
 @media(max-width:860px){.trk{grid-template-columns:minmax(0,1fr)}}
 </style>
-<section class="band" id="suivi" style="padding-top:0">
+<section class="band" id="suivi" style="padding-bottom:clamp(28px,4vw,56px)">
  <div class="wrap trk">
   <div class="sh rv"><span class="eyebrow" data-t="kE">Suivi</span><h2 data-t="kT">Votre argent est-il arrivé ?</h2><p data-t="kS">Entrez votre numéro de téléphone et le code reçu sur WhatsApp. Vous voyez tout de suite le montant et s'il est prêt à être retiré.</p></div>
   <form class="tform rv" id="tForm" novalidate>
@@ -297,17 +332,17 @@ tbody tr{transition:background .3s}tr.on td{background:#f2b7051f;color:var(--gol
  <div class="wrap">
   <div class="sh rv"><span class="eyebrow" data-t="gE">Nos agences</span><h2 data-t="gT">Présents des deux côtés</h2><p data-t="gS">Toutes les villes clés du Tchad, y compris les régions éloignées grâce à Airtel Money, et Kigali au Rwanda.</p></div>
   <div class="ags">
-   <div class="ag rv"><svg class="f" aria-hidden="true"><use href="#fTD"/></svg><div><h3>Tchad</h3><p data-t="aTd">Quartier Bolo, près du restaurant Nanoui</p><p class="ph"><a class="num" href="https://wa.me/23561481616">+235 61 48 16 16</a><a class="num" href="https://wa.me/23595834604">+235 95 83 46 04</a></p><span class="pay" data-t="pT">Cash ou Airtel Money</span></div></div>
-   <div class="ag rv" style="transition-delay:.1s"><svg class="f" aria-hidden="true"><use href="#fRW"/></svg><div><h3>Rwanda</h3><p data-t="aRw">Kabeza (Escalier), Kigali · Kimironko / Remera</p><p class="ph"><a class="num" href="https://wa.me/250784183616">+250 784 183 616</a><a class="num" href="https://wa.me/23566202059">+235 66 20 20 59</a></p><span class="pay" data-t="pR">Cash ou MTN Mobile Money</span></div></div>
+   <div class="ag rv l"><svg class="f" aria-hidden="true"><use href="#fTD"/></svg><div><h3>Tchad</h3><p data-t="aTd">Quartier Bolo, près du restaurant Nanoui</p><p class="ph"><a class="num" href="https://wa.me/23561481616">+235 61 48 16 16</a><a class="num" href="https://wa.me/23595834604">+235 95 83 46 04</a></p><span class="pay" data-t="pT">Cash ou Airtel Money</span><br><a class="map" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&amp;query=Quartier%20Bolo%20restaurant%20Nanoui%20N%27Djamena%20Tchad"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22s7-6.2 7-12a7 7 0 0 0-14 0c0 5.8 7 12 7 12z"/><circle cx="12" cy="10" r="2.5"/></svg><span data-t="mp">Itinéraire</span></a></div></div>
+   <div class="ag rv r"><svg class="f" aria-hidden="true"><use href="#fRW"/></svg><div><h3>Rwanda</h3><p data-t="aRw">Kabeza (Escalier), Kigali · Kimironko / Remera</p><p class="ph"><a class="num" href="https://wa.me/250784183616">+250 784 183 616</a><a class="num" href="https://wa.me/23566202059">+235 66 20 20 59</a></p><span class="pay" data-t="pR">Cash ou MTN Mobile Money</span><br><a class="map" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&amp;query=Kabeza%20Kigali%20Rwanda"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22s7-6.2 7-12a7 7 0 0 0-14 0c0 5.8 7 12 7 12z"/><circle cx="12" cy="10" r="2.5"/></svg><span data-t="mp2">Itinéraire</span></a></div></div>
   </div>
  </div>
 </section>
 
 <style>
-.cb{background:linear-gradient(120deg,var(--gold),#ffcb3d);border-radius:24px;padding:clamp(32px,5vw,56px);display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:24px;color:var(--navy);position:relative;overflow:hidden}
+.cb{background:linear-gradient(120deg,var(--mar),var(--mar2));color:#fff!important;border-radius:24px;padding:clamp(32px,5vw,56px);display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:24px;color:var(--navy);position:relative;overflow:hidden}
 .cb h2{font-size:clamp(26px,3.2vw,38px);max-width:16em}
 .cb svg.n{position:absolute;width:240px;right:-40px;bottom:-60px;opacity:.25;transform:rotate(-14deg)}
-.cb .btn{background:var(--navy);color:#fff;position:relative}
+.cb .btn{background:var(--gold);color:var(--navy);position:relative}.cb h2{color:#fff}
 .adm{background:var(--card);border:1.5px dashed var(--line);border-radius:18px;padding:24px;max-width:600px;margin:0 auto}
 .adm .r{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}
 .adm input{width:100%;border:1.5px solid var(--line);border-radius:10px;padding:12px;background:var(--bg);color:var(--ink);font-size:16px}
@@ -316,9 +351,34 @@ tbody tr{transition:background .3s}tr.on td{background:#f2b7051f;color:var(--gol
 footer{background:var(--navy);color:#aab3d6;font-size:14px;padding:36px max(5vw,16px)}
 footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:16px}footer a{color:#aab3d6}
 @media(max-width:600px){.adm .r{grid-template-columns:minmax(0,1fr)}}
+.faq{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);gap:clamp(24px,4vw,56px);align-items:start}
+.faq details{background:var(--card);border:1px solid var(--line);border-radius:16px;margin-bottom:10px;transition:border-color .2s,box-shadow .2s}
+.faq details[open]{border-color:var(--mar2);box-shadow:0 14px 30px -22px #8c1d4088}
+.faq summary{list-style:none;cursor:pointer;padding:18px 54px 18px 20px;font:700 16.5px/1.35 Manrope,sans-serif;position:relative}
+[dir=rtl] .faq summary{padding:18px 20px 18px 54px}
+.faq summary::-webkit-details-marker{display:none}
+.faq summary::after{content:"";position:absolute;inset-inline-end:20px;top:50%;width:22px;height:22px;margin-top:-11px;border-radius:50%;background:var(--soft) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%238c1d40' stroke-width='3' stroke-linecap='round'%3E%3Cpath d='M12 6v12M6 12h12'/%3E%3C/svg%3E") center/14px no-repeat;transition:transform .3s}
+.faq details[open] summary::after{transform:rotate(45deg)}
+.faq details p{margin:0;padding:0 20px 18px;color:var(--mute)}
+@media(max-width:860px){.faq{grid-template-columns:minmax(0,1fr)}}
 </style>
+<section class="band" id="faq" style="padding-top:0">
+ <div class="wrap faq">
+  <div class="sh rv l"><span class="eyebrow" data-t="fE">Questions fréquentes</span><h2 data-t="fH">Tout ce qu'il faut savoir</h2><p data-t="fS">Une autre question ? Écrivez-nous sur WhatsApp, nous répondons 7 jours sur 7.</p></div>
+  <div>
+   <details class="rv" style="--i:0"><summary data-t="q1">Combien de temps prend un transfert ?</summary><p data-t="a1x">La réception est immédiate : le bénéficiaire peut retirer l'argent dès que l'agent a enregistré le dépôt, 7 jours sur 7.</p></details>
+   <details class="rv" style="--i:1"><summary data-t="q2">Que faut-il pour retirer l'argent ?</summary><p data-t="a2x">Le code de retrait reçu sur WhatsApp et une pièce d'identité. L'agent vérifie la pièce avant de payer.</p></details>
+   <details class="rv" style="--i:2"><summary data-t="q3">Comment le bénéficiaire reçoit-il l'argent ?</summary><p data-t="a3x">Au Tchad, en cash ou sur Airtel Money. Au Rwanda, en cash ou sur MTN Mobile Money.</p></details>
+   <details class="rv" style="--i:3"><summary data-t="q4">Quel taux utilisez-vous ?</summary><p data-t="a4x">Le taux bancaire du jour, pas celui de Google. Il est affiché dans le calculateur et dans le graphique ci-dessus.</p></details>
+   <details class="rv" style="--i:4"><summary data-t="q5">Quel montant puis-je envoyer ?</summary><p data-t="a5x">De 25 000 à 1 000 000 FCFA, selon la fiche tarifaire. Pour un autre montant, écrivez-nous sur WhatsApp.</p></details>
+   <details class="rv" style="--i:5"><summary data-t="q6">J'ai perdu mon code, que faire ?</summary><p data-t="a6x">Écrivez à l'agence sur WhatsApp avec votre numéro de téléphone. L'agent retrouve le transfert et vous renvoie le code.</p></details>
+   <details class="rv" style="--i:6"><summary data-t="q7">Comment savoir si l'argent est arrivé ?</summary><p data-t="a7x">Dans la partie « Suivre », entrez votre numéro et le code : le montant et son état s'affichent tout de suite.</p></details>
+  </div>
+ </div>
+</section>
+
 <section class="band" style="padding-top:0">
- <div class="wrap"><div class="cb rv"><svg class="n" viewBox="0 0 320 160" aria-hidden="true"><use href="#nR"/></svg><h2 data-t="bT">Prêt à envoyer ? Écrivez-nous sur WhatsApp.</h2><a class="btn" id="waBig" href="https://wa.me/23561481616" data-t="bB">Discuter sur WhatsApp</a></div></div>
+ <div class="wrap"><div class="cb rv z"><svg class="n" viewBox="0 0 320 160" aria-hidden="true"><use href="#nR"/></svg><h2 data-t="bT">Prêt à envoyer ? Écrivez-nous sur WhatsApp.</h2><a class="btn" id="waBig" href="https://wa.me/23561481616" data-t="bB">Discuter sur WhatsApp</a></div></div>
 </section>
 
 <section class="band" id="admin" hidden style="padding-top:0">
@@ -447,7 +507,7 @@ const FEES=[[25e3,5e4,2000],[5e4,75e3,2500],[75e3,1e5,5000],[1e5,125e3,5500],[12
 const WA={TR:"23561481616",RT:"250784183616"};
 const PEG=655.957;/* 1 EUR = 655.957 FCFA, fixed by treaty */
 /* Latest official BNR rate, built in so the page always opens on the real bank rate; refreshed live from the BNR feed when the site is hosted */
-const BNR={eur:1606.440063,date:"2026-12-09"};
+const BNR={eur:1593.812021,date:"2026-12-11"};
 const fromEur=(eur,date)=>({r1:Math.round(eur/PEG*1e4)/1e4,r2:Math.round(PEG/eur*1e4)/1e4,src:"bnr",date});
 let B=fromEur(BNR.eur,BNR.date),AG=null,R=B;
 const pick=()=>{R=AG&&AG.active?AG:B};
@@ -456,8 +516,8 @@ const L={
 fr:{lab:"Vous envoyez",get:"Le bénéficiaire reçoit",fee:"Frais Cash Express",rate:"Taux bancaire",tot:"Total à payer",low:"Montant minimum : 25 000 FCFA. Contactez-nous pour les petits montants.",high:"Au-delà de 1 000 000 FCFA, contactez-nous pour un tarif.",wa:"Envoyer sur WhatsApp",upd:"Taux bancaire mis à jour le ",ex:"Taux d'exemple : l'agent ne l'a pas encore saisi.",msg:"Bonjour Cash Express, je veux envoyer",bnr:"Taux officiel BNR du ",TR:"Tchad → Rwanda",RT:"Rwanda → Tchad"},
 ar:{lab:"أنت ترسل",get:"المستفيد يستلم",fee:"رسوم كاش إكسبريس",rate:"سعر البنك",tot:"المجموع المطلوب دفعه",low:"الحد الأدنى 25 000 فرنك. تواصلوا معنا للمبالغ الصغيرة.",high:"أكثر من 1 000 000 فرنك، تواصلوا معنا.",wa:"أرسل عبر واتساب",upd:"تم تحديث سعر البنك في ",ex:"سعر تقريبي: لم يتم تحديثه بعد.",bnr:"السعر الرسمي للبنك الوطني الرواندي بتاريخ ",msg:"مرحبا كاش إكسبريس، أريد إرسال",TR:"من تشاد إلى رواندا",RT:"من رواندا إلى تشاد"},
 en:{lab:"You send",get:"Recipient gets",fee:"Cash Express fee",rate:"Bank rate",tot:"Total to pay",low:"Minimum amount is 25,000 FCFA. Contact us for smaller amounts.",high:"Above 1,000,000 FCFA, contact us for a rate.",wa:"Send on WhatsApp",upd:"Bank rate updated ",ex:"Sample rate: not yet entered by the agent.",msg:"Hello Cash Express, I want to send",bnr:"Official BNR rate of ",TR:"Chad → Rwanda",RT:"Rwanda → Chad"}};
-const EN={tag:"Fast · Safe · Reliable",n1:"Calculator",n2:"Fees",n3:"Agencies",eb:"Money transfer Chad ⇄ Rwanda · 7 days a week",h1:"Send with confidence. <em>Know exactly</em> what arrives.",lead:"Fee, today's bank rate and the amount received, calculated live. Instant pickup in cash, Airtel Money in Chad or MTN Mobile Money in Rwanda.",imm:"Instant pickup",c1:"Calculate my transfer",c2:"Our agencies",cT:"Transfer calculator",lv:"Today's rate",d1:"Chad → Rwanda",d2:"Rwanda → Chad",s1b:"7 days",s1s:"Open every day",s2b:"Instant",s2s:"Same-day pickup",s3b:"Bank rate",s3s:"Not the Google rate",s4b:"Mobile Money",s4s:"Airtel Money and MTN MoMo",hE:"Simple and transparent",hT:"Three steps, no surprises",a1:"Calculate",a1p:"Pick the direction and type the amount: fee, rate and amount received appear instantly.",a2:"Confirm on WhatsApp",a2p:"One tap sends all the details to our agent, already filled in.",a3:"Recipient collects",a3p:"Cash pickup at the agency, or straight to Airtel Money or MTN Mobile Money.",tE:"Fee schedule",tT:"Clear fees, shown upfront",tS:"Fees depend on the amount sent, in FCFA. Your bracket lights up when you use the calculator.",thA:"Amount sent (FCFA)",thF:"Fee",nb:"Fees may change at any time. Under 25,000 or over 1,000,000 FCFA: contact us.",gE:"Our agencies",gT:"On both sides of the transfer",gS:"All key cities in Chad, including remote regions through Airtel Money, and Kigali in Rwanda.",aTd:"Bolo neighbourhood, near Nanoui restaurant",aRw:"Kabeza (Escalier), Kigali · Kimironko / Remera",pT:"Cash or Airtel Money",pR:"Cash or MTN Mobile Money",bT:"Ready to send? Message us on WhatsApp.",bB:"Chat on WhatsApp",ft:"© Cash Express · Chad ⇄ Rwanda · Fast, Safe, Reliable",demo:"Prototype: sample rate.",admL:"Agent area",wT:"Today's rate",wS:"I want to send money",wSs:"Work out the fee and the amount received",wG:"I received money",wGs:"Check with my number and my code",wK:"View the website",n4:"Track",kE:"Tracking",kT:"Has your money arrived?",kS:"Enter your phone number and the code you got on WhatsApp. You see the amount straight away and whether it is ready to collect.",kP:"Your phone number",kC:"Collection code",kB:"Check",iT:"Install Cash Express",iS:"The calculator on your home screen",iB:"Install",iF:"Install the app",iA:"Install on this phone",oT:"Add to Home Screen",o1:"Tap the browser's Share button <svg width=\"18\" height=\"18\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M12 3v12M8 7l4-4 4 4M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7\"/></svg>.",o2:"Choose “Add to Home Screen”.",o3:"Tap “Add”. The Cash Express icon appears like an app.",oB:"Got it"};
-const AR={tag:"سرعة · أمان · موثوقية",n1:"الحاسبة",n2:"الرسوم",n3:"الوكالات",eb:"تحويل الأموال تشاد ⇄ رواندا · 7 أيام في الأسبوع",h1:"أرسل بثقة. <em>اعرف بالضبط</em> المبلغ الذي يصل.",lead:"الرسوم وسعر البنك لليوم والمبلغ المستلم، محسوبة فوراً. الاستلام فوري نقداً، أو عبر Airtel Money في تشاد أو MTN Mobile Money في رواندا.",imm:"استلام فوري",c1:"احسب تحويلي",c2:"وكالاتنا",cT:"حاسبة التحويل",lv:"سعر اليوم",d1:"تشاد ← رواندا",d2:"رواندا ← تشاد",s1b:"7/7",s1s:"مفتوح كل يوم",s2b:"فوري",s2s:"الاستلام في نفس اليوم",s3b:"سعر البنك",s3s:"وليس سعر جوجل",s4b:"موبايل موني",s4s:"Airtel Money و MTN MoMo",hE:"بسيط وواضح",hT:"ثلاث خطوات، بدون مفاجآت",a1:"احسب",a1p:"اختر الاتجاه واكتب المبلغ: تظهر الرسوم والسعر والمبلغ المستلم فوراً.",a2:"أكّد عبر واتساب",a2p:"بنقرة واحدة تُرسل كل التفاصيل إلى وكيلنا جاهزة.",a3:"المستفيد يستلم",a3p:"استلام نقدي في الوكالة، أو مباشرة على Airtel Money أو MTN Mobile Money.",tE:"جدول الرسوم",tT:"رسوم واضحة ومعروضة مسبقاً",tS:"تعتمد الرسوم على المبلغ المرسل بالفرنك الأفريقي. تضيء شريحتك عند استخدام الحاسبة.",thA:"المبلغ المرسل (فرنك)",thF:"الرسوم",nb:"الرسوم قابلة للتغيير في أي وقت. أقل من 25 000 أو أكثر من 1 000 000 فرنك: تواصلوا معنا.",gE:"وكالاتنا",gT:"حاضرون في البلدين",gS:"جميع المدن الرئيسية في تشاد، بما فيها المناطق البعيدة عبر Airtel Money، وكيغالي في رواندا.",aTd:"حي بولو، قرب مطعم نانوي",aRw:"كابيزا (إسكالييه)، كيغالي · كيميرونكو / ريميرا",pT:"نقداً أو Airtel Money",pR:"نقداً أو MTN Mobile Money",bT:"جاهز للإرسال؟ راسلنا على واتساب.",bB:"تواصل عبر واتساب",ft:"© كاش إكسبريس · تشاد ⇄ رواندا · سرعة، أمان، موثوقية",demo:"",admL:"فضاء الوكيل",wT:"سعر اليوم",wS:"أريد إرسال المال",wSs:"احسب الرسوم والمبلغ المستلم",wG:"استلمت مالاً",wGs:"تحقق برقمي ورمزي",wK:"تصفح الموقع",n4:"تتبّع",kE:"التتبّع",kT:"هل وصلت أموالك؟",kS:"أدخل رقم هاتفك والرمز الذي وصلك على واتساب. سترى المبلغ فوراً وهل هو جاهز للاستلام.",kP:"رقم هاتفك",kC:"رمز الاستلام",kB:"تحقق",iT:"ثبّت كاش إكسبريس",iS:"الحاسبة على شاشتك الرئيسية",iB:"تثبيت",iF:"تثبيت التطبيق",iA:"ثبّت على هذا الهاتف",oT:"أضف إلى الشاشة الرئيسية",o1:"اضغط زر المشاركة <svg width=\"18\" height=\"18\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M12 3v12M8 7l4-4 4 4M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7\"/></svg> في المتصفح.",o2:"اختر «إضافة إلى الشاشة الرئيسية».",o3:"اضغط «إضافة». تظهر أيقونة كاش إكسبريس كتطبيق.",oB:"فهمت"};
+const EN={tag:"Fast · Safe · Reliable",n1:"Calculator",n2:"Fees",n3:"Agencies",eb:"Money transfer Chad ⇄ Rwanda · 7 days a week",h1:"Send with confidence. <em>Know exactly</em> what arrives.",lead:"Fee, today's bank rate and the amount received, calculated live. Instant pickup in cash, Airtel Money in Chad or MTN Mobile Money in Rwanda.",imm:"Instant pickup",c1:"Calculate my transfer",c2:"Our agencies",cT:"Transfer calculator",lv:"Today's rate",d1:"Chad → Rwanda",d2:"Rwanda → Chad",s1b:"7 days",s1s:"Open every day",s2b:"Instant",s2s:"Same-day pickup",s3b:"Bank rate",s3s:"Not the Google rate",s4b:"Mobile Money",s4s:"Airtel Money and MTN MoMo",hE:"Simple and transparent",hT:"Three steps, no surprises",a1:"Calculate",a1p:"Pick the direction and type the amount: fee, rate and amount received appear instantly.",a2:"Confirm on WhatsApp",a2p:"One tap sends all the details to our agent, already filled in.",a3:"Recipient collects",a3p:"Cash pickup at the agency, or straight to Airtel Money or MTN Mobile Money.",tE:"Fee schedule",tT:"Clear fees, shown upfront",tS:"Fees depend on the amount sent, in FCFA. Your bracket lights up when you use the calculator.",thA:"Amount sent (FCFA)",thF:"Fee",nb:"Fees may change at any time. Under 25,000 or over 1,000,000 FCFA: contact us.",gE:"Our agencies",gT:"On both sides of the transfer",gS:"All key cities in Chad, including remote regions through Airtel Money, and Kigali in Rwanda.",aTd:"Bolo neighbourhood, near Nanoui restaurant",aRw:"Kabeza (Escalier), Kigali · Kimironko / Remera",pT:"Cash or Airtel Money",pR:"Cash or MTN Mobile Money",bT:"Ready to send? Message us on WhatsApp.",bB:"Chat on WhatsApp",ft:"© Cash Express · Chad ⇄ Rwanda · Fast, Safe, Reliable",demo:"Prototype: sample rate.",admL:"Agent area",n5:"FAQ",mo:"See all fees",mp:"Directions",mp2:"Directions",cE:"Bank rate",cH:"The official rate, day by day",cS:"The National Bank of Rwanda rate over the last 30 days. This is the rate we use, not Google's.",cL:"1 FCFA in RWF",fE:"Questions",fH:"Everything you need to know",fS:"Another question? Message us on WhatsApp, we answer 7 days a week.",q1:"How long does a transfer take?",a1x:"Pickup is instant: the recipient can collect the money as soon as the agent has recorded the deposit, 7 days a week.",q2:"What do I need to collect the money?",a2x:"The collection code you got on WhatsApp and an ID document. The agent checks the ID before paying.",q3:"How does the recipient get the money?",a3x:"In Chad, in cash or on Airtel Money. In Rwanda, in cash or on MTN Mobile Money.",q4:"Which rate do you use?",a4x:"Today's bank rate, not Google's. It is shown in the calculator and in the chart above.",q5:"How much can I send?",a5x:"From 25,000 to 1,000,000 FCFA, as in the fee schedule. For another amount, message us on WhatsApp.",q6:"I lost my code. What do I do?",a6x:"Message the agency on WhatsApp with your phone number. The agent finds the transfer and sends you the code again.",q7:"How do I know the money has arrived?",a7x:"In the \u201cTrack\u201d section, enter your number and the code: the amount and its status show straight away.",wT:"Today's rate",wS:"I want to send money",wSs:"Work out the fee and the amount received",wG:"I received money",wGs:"Check with my number and my code",wK:"View the website",n4:"Track",kE:"Tracking",kT:"Has your money arrived?",kS:"Enter your phone number and the code you got on WhatsApp. You see the amount straight away and whether it is ready to collect.",kP:"Your phone number",kC:"Collection code",kB:"Check",iT:"Install Cash Express",iS:"The calculator on your home screen",iB:"Install",iF:"Install the app",iA:"Install on this phone",oT:"Add to Home Screen",o1:"Tap the browser's Share button <svg width=\"18\" height=\"18\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M12 3v12M8 7l4-4 4 4M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7\"/></svg>.",o2:"Choose “Add to Home Screen”.",o3:"Tap “Add”. The Cash Express icon appears like an app.",oB:"Got it"};
+const AR={tag:"سرعة · أمان · موثوقية",n1:"الحاسبة",n2:"الرسوم",n3:"الوكالات",eb:"تحويل الأموال تشاد ⇄ رواندا · 7 أيام في الأسبوع",h1:"أرسل بثقة. <em>اعرف بالضبط</em> المبلغ الذي يصل.",lead:"الرسوم وسعر البنك لليوم والمبلغ المستلم، محسوبة فوراً. الاستلام فوري نقداً، أو عبر Airtel Money في تشاد أو MTN Mobile Money في رواندا.",imm:"استلام فوري",c1:"احسب تحويلي",c2:"وكالاتنا",cT:"حاسبة التحويل",lv:"سعر اليوم",d1:"تشاد ← رواندا",d2:"رواندا ← تشاد",s1b:"7/7",s1s:"مفتوح كل يوم",s2b:"فوري",s2s:"الاستلام في نفس اليوم",s3b:"سعر البنك",s3s:"وليس سعر جوجل",s4b:"موبايل موني",s4s:"Airtel Money و MTN MoMo",hE:"بسيط وواضح",hT:"ثلاث خطوات، بدون مفاجآت",a1:"احسب",a1p:"اختر الاتجاه واكتب المبلغ: تظهر الرسوم والسعر والمبلغ المستلم فوراً.",a2:"أكّد عبر واتساب",a2p:"بنقرة واحدة تُرسل كل التفاصيل إلى وكيلنا جاهزة.",a3:"المستفيد يستلم",a3p:"استلام نقدي في الوكالة، أو مباشرة على Airtel Money أو MTN Mobile Money.",tE:"جدول الرسوم",tT:"رسوم واضحة ومعروضة مسبقاً",tS:"تعتمد الرسوم على المبلغ المرسل بالفرنك الأفريقي. تضيء شريحتك عند استخدام الحاسبة.",thA:"المبلغ المرسل (فرنك)",thF:"الرسوم",nb:"الرسوم قابلة للتغيير في أي وقت. أقل من 25 000 أو أكثر من 1 000 000 فرنك: تواصلوا معنا.",gE:"وكالاتنا",gT:"حاضرون في البلدين",gS:"جميع المدن الرئيسية في تشاد، بما فيها المناطق البعيدة عبر Airtel Money، وكيغالي في رواندا.",aTd:"حي بولو، قرب مطعم نانوي",aRw:"كابيزا (إسكالييه)، كيغالي · كيميرونكو / ريميرا",pT:"نقداً أو Airtel Money",pR:"نقداً أو MTN Mobile Money",bT:"جاهز للإرسال؟ راسلنا على واتساب.",bB:"تواصل عبر واتساب",ft:"© كاش إكسبريس · تشاد ⇄ رواندا · سرعة، أمان، موثوقية",demo:"",admL:"فضاء الوكيل",n5:"أسئلة",mo:"عرض كل الرسوم",mp:"الاتجاهات",mp2:"الاتجاهات",cE:"سعر البنك",cH:"السعر الرسمي يوماً بيوم",cS:"تطور سعر البنك الوطني الرواندي خلال 30 يوماً. هذا هو السعر الذي نستخدمه، وليس سعر جوجل.",cL:"1 فرنك أفريقي بالفرنك الرواندي",fE:"أسئلة شائعة",fH:"كل ما تحتاج معرفته",fS:"سؤال آخر؟ راسلنا على واتساب، نرد 7 أيام في الأسبوع.",q1:"كم يستغرق التحويل؟",a1x:"الاستلام فوري: يمكن للمستفيد سحب المال بمجرد أن يسجل الوكيل الإيداع، 7 أيام في الأسبوع.",q2:"ماذا أحتاج لسحب المال؟",a2x:"رمز الاستلام الذي وصلك على واتساب وبطاقة هوية. يتحقق الوكيل من الهوية قبل الدفع.",q3:"كيف يستلم المستفيد المال؟",a3x:"في تشاد نقداً أو عبر Airtel Money. في رواندا نقداً أو عبر MTN Mobile Money.",q4:"ما السعر الذي تستخدمونه؟",a4x:"سعر البنك لليوم، وليس سعر جوجل. يظهر في الحاسبة وفي الرسم البياني أعلاه.",q5:"كم يمكنني أن أرسل؟",a5x:"من 25 000 إلى 1 000 000 فرنك حسب جدول الرسوم. لمبلغ آخر راسلنا على واتساب.",q6:"فقدت رمزي، ماذا أفعل؟",a6x:"راسل الوكالة على واتساب برقم هاتفك. يجد الوكيل التحويل ويرسل لك الرمز مجدداً.",q7:"كيف أعرف أن المال وصل؟",a7x:"في قسم «تتبّع» أدخل رقمك والرمز: يظهر المبلغ وحالته فوراً.",wT:"سعر اليوم",wS:"أريد إرسال المال",wSs:"احسب الرسوم والمبلغ المستلم",wG:"استلمت مالاً",wGs:"تحقق برقمي ورمزي",wK:"تصفح الموقع",n4:"تتبّع",kE:"التتبّع",kT:"هل وصلت أموالك؟",kS:"أدخل رقم هاتفك والرمز الذي وصلك على واتساب. سترى المبلغ فوراً وهل هو جاهز للاستلام.",kP:"رقم هاتفك",kC:"رمز الاستلام",kB:"تحقق",iT:"ثبّت كاش إكسبريس",iS:"الحاسبة على شاشتك الرئيسية",iB:"تثبيت",iF:"تثبيت التطبيق",iA:"ثبّت على هذا الهاتف",oT:"أضف إلى الشاشة الرئيسية",o1:"اضغط زر المشاركة <svg width=\"18\" height=\"18\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M12 3v12M8 7l4-4 4 4M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7\"/></svg> في المتصفح.",o2:"اختر «إضافة إلى الشاشة الرئيسية».",o3:"اضغط «إضافة». تظهر أيقونة كاش إكسبريس كتطبيق.",oB:"فهمت"};
 const FR={};document.querySelectorAll("[data-t]").forEach(e=>FR[e.dataset.t]=e.innerHTML);
 let lang="fr",dir="TR",last="send";
 const $=id=>document.getElementById(id);
@@ -532,8 +592,43 @@ addEventListener("hashchange",route);
 /* ---- welcome popup: today's rate + send / check ---- */
 function updWel(src){const loc=lang==="fr"?"fr-FR":lang==="ar"?"ar-TD-u-nu-latn":"en-GB",f=v=>v.toLocaleString(loc,{maximumFractionDigits:4});
  $("wR1").textContent=f(R.r1)+" RWF";$("wR2").textContent=f(R.r2)+" FCFA";$("wSrc").textContent=src;
- document.querySelectorAll(".wl button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.l===lang))}
+ document.querySelectorAll(".wl button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.l===lang));if(CH)drawCh();if(MO)$("more").textContent=$("tbx").classList.contains("short")?MO[lang][0]:MO[lang][1]}
 let welPrev=null;
+/* ---- fee table: short on phones ---- */
+var MO={fr:["Voir toute la grille","Réduire la grille"],en:["See all fees","Show fewer"],ar:["عرض كل الرسوم","عرض أقل"]};
+$("more").onclick=()=>{const t=$("tbx");t.classList.toggle("short");$("more").textContent=t.classList.contains("short")?MO[lang][0]:MO[lang][1]};
+/* ---- scroll progress ---- */
+let pt=false;addEventListener("scroll",()=>{if(pt)return;pt=true;requestAnimationFrame(()=>{pt=false;const h=document.documentElement.scrollHeight-innerHeight;$("prog").style.transform=`scaleX(${h>0?Math.min(1,scrollY/h):0})`})},{passive:true});
+/* ---- 30-day official rate chart ---- */
+var CH=null,chDrawn=false;
+const chLoc=()=>lang==="fr"?"fr-FR":lang==="ar"?"ar-TD-u-nu-latn":"en-GB";
+function drawCh(){const s=$("chS"),W=s.clientWidth,H=s.clientHeight;if(!W||!H||!CH)return;
+ const vs=CH.map(p=>p.v),lo=Math.min(...vs),hi=Math.max(...vs),pad=(hi-lo)*.15||.01,a=lo-pad,b=hi+pad,L=6,Rr=10,T=18,B=26;
+ const X=i=>L+(W-L-Rr)*i/(CH.length-1),Y=v=>T+(H-T-B)*(1-(v-a)/(b-a));
+ const line=CH.map((p,i)=>(i?"L":"M")+X(i).toFixed(1)+" "+Y(p.v).toFixed(1)).join(" ");
+ const f=v=>v.toLocaleString(chLoc(),{minimumFractionDigits:3,maximumFractionDigits:3}),dt=d=>new Date(d+"T12:00").toLocaleDateString(chLoc(),{day:"numeric",month:"short"});
+ const last=CH[CH.length-1],first=CH[0],ch=(last.v-first.v)/first.v*100;
+ $("chV").textContent=f(last.v)+" RWF";$("chD").textContent=dt(last.d);
+ const g=$("chG");g.className="chg "+(ch>=0?"up":"dn");g.textContent=(ch>=0?"+":"")+ch.toLocaleString(chLoc(),{maximumFractionDigits:1})+" % · 30 j";
+ const ticks=W<520?[hi,lo]:[hi,(hi+lo)/2,lo];
+ s.innerHTML=`<defs><linearGradient id="chA" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f2b705" stop-opacity=".35"/><stop offset="1" stop-color="#f2b705" stop-opacity="0"/></linearGradient></defs>`+
+  ticks.map(v=>`<line x1="${L}" x2="${W-Rr}" y1="${Y(v)}" y2="${Y(v)}" stroke="currentColor" stroke-opacity=".1"/><text x="${L}" y="${Y(v)-5}" font-size="11.5" fill="currentColor" fill-opacity=".55">${f(v)}</text>`).join("")+
+  `<path d="${line} L${X(CH.length-1)} ${H-B} L${X(0)} ${H-B}Z" fill="url(#chA)"/>`+
+  `<path id="chL" d="${line}" fill="none" stroke="#8c1d40" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/>`+
+  `<circle cx="${X(CH.length-1)}" cy="${Y(last.v)}" r="5" fill="#f2b705" stroke="#8c1d40" stroke-width="2.5"/>`+
+  `<text x="${L}" y="${H-6}" font-size="11.5" fill="currentColor" fill-opacity=".55">${dt(first.d)}</text><text x="${W-Rr}" y="${H-6}" font-size="11.5" text-anchor="end" fill="currentColor" fill-opacity=".55">${dt(last.d)}</text>`+
+  `<line id="chX" y1="${T}" y2="${H-B}" stroke="currentColor" stroke-opacity=".35" stroke-dasharray="3 3" visibility="hidden"/><circle id="chP" r="4.5" fill="#8c1d40" visibility="hidden"/>`;
+ const pl=$("chL");if(!chDrawn&&!matchMedia("(prefers-reduced-motion: reduce)").matches){const n=pl.getTotalLength();pl.style.strokeDasharray=n;pl.style.strokeDashoffset=n;
+  const go=new IntersectionObserver(es=>{if(es[0].isIntersecting){pl.style.transition="stroke-dashoffset 1.6s cubic-bezier(.4,.1,.2,1)";pl.style.strokeDashoffset=0;chDrawn=true;go.disconnect()}},{threshold:.4});go.observe(s)}
+ s.onpointermove=e=>{const r=s.getBoundingClientRect(),i=Math.max(0,Math.min(CH.length-1,Math.round((e.clientX-r.left-L)/(W-L-Rr)*(CH.length-1)))),p=CH[i],x=X(i),y=Y(p.v);
+  $("chX").setAttribute("x1",x);$("chX").setAttribute("x2",x);$("chX").setAttribute("visibility","visible");$("chP").setAttribute("cx",x);$("chP").setAttribute("cy",y);$("chP").setAttribute("visibility","visible");
+  const t=$("chT");t.textContent=dt(p.d)+" · "+f(p.v)+" RWF";t.style.left=Math.max(60,Math.min(W-60,x))+"px";t.style.opacity=1};
+ s.onpointerleave=()=>{$("chT").style.opacity=0;$("chX").setAttribute("visibility","hidden");$("chP").setAttribute("visibility","hidden")}}
+async function loadCh(){try{const d=new Date(Date.now()-31*864e5),from=`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;
+ const r=await fetch(`https://api.frankfurter.dev/v2/rates?base=EUR&quotes=RWF&providers=bnrrw&from=${from}`);if(!r.ok)return;const j=await r.json();
+ const pts=(Array.isArray(j)?j:[]).filter(x=>x.quote==="RWF"&&x.rate>0).map(x=>({d:x.date,v:x.rate/PEG})).sort((a,b)=>a.d<b.d?-1:1);if(pts.length<3)return;
+ CH=pts;$("taux").hidden=false;requestAnimationFrame(drawCh);new ResizeObserver(()=>drawCh()).observe($("chF"))}catch(e){}}
+loadCh();
 function openWel(){welPrev=document.activeElement;$("wel").hidden=false;document.body.style.overflow="hidden";requestAnimationFrame(()=>$("wel").classList.add("on"));setTimeout(()=>$("wSend").focus(),50)}
 function closeWel(then){const w=$("wel");if(w.hidden)return;w.classList.remove("on");document.body.style.overflow="";
  setTimeout(()=>{w.hidden=true;if(then)then();else if(welPrev&&welPrev.focus)welPrev.focus();window.dispatchEvent(new Event("cx-wel-closed"))},280)}
@@ -551,7 +646,7 @@ const isIOS=/iphone|ipad|ipod/i.test(navigator.userAgent)||(navigator.platform==
 let deferred=null;const ls=(k,v)=>{try{return v===undefined?localStorage.getItem(k):localStorage.setItem(k,v)}catch(e){return null}};
 function canInstall(){return !standalone&&(deferred||isIOS)}
 function showInstall(){const ok=canInstall();["instF","instA"].forEach(id=>$(id).hidden=!ok);
- const snooze=+(ls("cx-inst-off")||0);if(ok&&Date.now()-snooze>7*864e5){const bar=()=>{$("inst").hidden=false;setTimeout(()=>$("inst").classList.add("on"),1200)};$("wel").hidden?bar():addEventListener("cx-wel-closed",bar,{once:true})}}
+ const snooze=+(ls("cx-inst-off")||0);if(ok&&Date.now()-snooze>7*864e5){const bar=()=>{const go=()=>{if(scrollY<innerHeight*1.1)return;removeEventListener("scroll",go);$("inst").hidden=false;setTimeout(()=>$("inst").classList.add("on"),300)};addEventListener("scroll",go,{passive:true});go()};$("wel").hidden?bar():addEventListener("cx-wel-closed",bar,{once:true})}}
 async function doInstall(){if(deferred){deferred.prompt();const r=await deferred.userChoice;deferred=null;hideBar();showInstall();return}if(isIOS)$("ios").hidden=false}
 function hideBar(){$("inst").classList.remove("on");setTimeout(()=>$("inst").hidden=true,450)}
 addEventListener("beforeinstallprompt",e=>{e.preventDefault();deferred=e;showInstall()});
