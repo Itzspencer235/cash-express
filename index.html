@@ -297,6 +297,7 @@ footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:16px}
    <div><label for="r1">1 FCFA = ? RWF</label><input id="r1" inputmode="decimal"></div>
    <div><label for="r2">1 RWF = ? FCFA</label><input id="r2" inputmode="decimal"></div>
   </div>
+  <p id="hint" style="color:var(--mute);font-size:14px;margin:10px 0 0">Entrez un taux : l'autre se calcule tout seul. Vous pouvez ensuite le modifier à la main.</p>
   <button id="save">Enregistrer</button><span class="ok" id="ok"></span>
  </div>
 </section>
@@ -357,7 +358,11 @@ $("chips").onclick=e=>{const b=e.target.closest("button");if(b){last="send";$("a
 $("amt").addEventListener("input",()=>{last="send";const v=parse($("amt").value);$("amt").value=v?nf(v):"";calc()});
 $("rcv").addEventListener("input",()=>{last="get";const v=parse($("rcv").value);$("rcv").value=v?nf(v):"";calc()});
 $("sw").onclick=()=>{$("sw").classList.toggle("spin");setDir(dir==="TR"?"RT":"TR")};
-function route(){const a=location.hash==="#admin";$("admin").hidden=!a;if(a){$("r1").value=R.r1;$("r2").value=R.r2;$("admin").scrollIntoView()}}
+function route(){const a=location.hash==="#admin";$("admin").hidden=!a;if(a){$("r1").value=R.r1;$("r2").value=R.r2;own.clear();$("admin").scrollIntoView()}}
+/* typing one rate fills the other with its inverse, until that other one is edited by hand */
+const own=new Set(),num=v=>parseFloat(String(v).replace(",","."));
+const inv=x=>x>0?String(Math.round(1/x*1e4)/1e4):"";
+["r1","r2"].forEach(id=>$(id).addEventListener("input",()=>{own.add(id);$("ok").textContent="";const o=id==="r1"?"r2":"r1";if(!own.has(o))$(o).value=inv(num($(id).value))}));
 $("save").onclick=()=>{const r1=parseFloat($("r1").value.replace(",",".")),r2=parseFloat($("r2").value.replace(",","."));
  if(!(r1>0&&r2>0)){$("ok").textContent="Taux invalide";return}
  R={r1,r2,at:Date.now()};try{localStorage.setItem("cx-rate",JSON.stringify(R))}catch(e){}$("ok").textContent="Enregistré ✓";calc()};
