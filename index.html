@@ -105,7 +105,17 @@ img{display:block;max-width:100%}
 .flow i:nth-child(2){animation-delay:.6s}.flow i:nth-child(3){animation-delay:1.2s}
 @keyframes fl{from{left:-12px;opacity:0}20%{opacity:1}to{left:76px;opacity:0}}
 .route b{font-weight:600;font-size:14px;color:#e5e9fa}
-.cta{display:flex;flex-wrap:wrap;gap:12px;margin-top:28px}
+.cta{display:flex;flex-wrap:wrap;gap:12px;margin-top:28px;position:relative}
+.cta .btn{position:relative;z-index:1}
+.fan{display:none;position:absolute;inset-inline-end:-18px;top:50%;width:min(46%,230px);aspect-ratio:1.15;transform:translateY(-50%);pointer-events:none}
+.fan img{position:absolute;width:88%;border-radius:6px;filter:drop-shadow(0 14px 22px #0009);animation:bob 6s ease-in-out infinite}
+.fan img:nth-child(1){top:2%;inset-inline-start:4%;--r:-14deg;animation-delay:-1s}
+.fan img:nth-child(2){top:28%;inset-inline-start:10%;--r:6deg;animation-delay:-3s}
+.fan img:nth-child(3){top:44%;inset-inline-start:-4%;width:96%;--r:-4deg;animation-delay:-4.5s}
+@keyframes bob{0%,100%{transform:translateY(0) rotate(var(--r))}50%{transform:translateY(-8px) rotate(calc(var(--r) + 3deg))}}
+@media(max-width:900px){.fan{display:block}.cta{padding-inline-end:min(38%,250px)}.cta .btn{max-width:100%}}
+@media(max-width:600px){.cta{flex-direction:column;align-items:flex-start;padding-inline-end:40%}.fan{width:44%;inset-inline-end:-14px}}
+@media(max-width:380px){.fan{opacity:.55}}
 .btn{display:inline-flex;align-items:center;gap:10px;min-height:52px;padding:0 24px;border-radius:12px;font-weight:700;text-decoration:none;font-size:16px;transition:transform .2s,box-shadow .2s}
 .btn:hover{transform:translateY(-2px)}
 .bg{background:var(--gold);color:var(--navy);box-shadow:0 10px 30px -10px #f2b70599}.bo{border:1px solid #ffffff40;color:#fff}
@@ -130,7 +140,8 @@ img{display:block;max-width:100%}
    <h1 style="margin-top:14px" data-t="h1">Envoyez en confiance. <em>Sachez exactement</em> ce qui arrive.</h1>
    <p class="lead" data-t="lead">Frais, taux bancaire du jour et montant reçu, calculés en direct. Retrait immédiat en cash, Airtel Money au Tchad ou MTN Mobile Money au Rwanda.</p>
    <div class="route"><svg class="f" aria-label="Tchad"><use href="#fTD"/></svg><span class="flow"><i></i><i></i><i></i></span><svg class="f" aria-label="Rwanda"><use href="#fRW"/></svg><b data-t="imm">Réception immédiate</b></div>
-   <div class="cta"><a class="btn bg" href="#calc" data-t="c1">Calculer mon envoi</a><a class="btn bo" href="#agences" data-t="c2">Nos agences</a></div>
+   <div class="cta"><a class="btn bg" href="#calc" data-t="c1">Calculer mon envoi</a><a class="btn bo" href="#agences" data-t="c2">Nos agences</a>
+    <div class="fan" aria-hidden="true"><img src="img/xaf-1000.webp" alt=""><img src="img/rwf-2000-flat.webp" alt=""><img src="img/rwf-5000-stack.webp" alt=""></div></div>
   </div>
 
 <style>
