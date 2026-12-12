@@ -295,7 +295,7 @@ footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:16px}
   <div id="aOut">
    <p style="color:var(--mute)">Connectez-vous pour publier le taux. Il s'affiche aussitôt pour tous les clients.</p>
    <div class="r">
-    <div><label for="em">E-mail</label><input id="em" type="email" autocomplete="username"></div>
+    <div><label for="em">E-mail</label><input id="em" type="email" autocomplete="email" autocapitalize="off" required></div>
     <div><label for="pw">Mot de passe</label><input id="pw" type="password" autocomplete="current-password"></div>
    </div>
    <button id="login">Se connecter</button> <button id="signup" class="sec">Créer mon compte</button>
@@ -387,9 +387,10 @@ async function publish(active){if(!sb)return say("Connexion au serveur impossibl
  if(error)return say(/row-level|permission|policy/i.test(error.message)?"Ce compte n'est pas autorisé à changer le taux.":"Erreur : "+error.message,1);
  say(active?"Publié ✓ Tous les clients voient ce taux.":"Le taux BNR est de nouveau affiché ✓");await loadAgent();fill()}
 $("save").onclick=()=>publish(true);$("useBnr").onclick=()=>publish(false);
-$("login").onclick=async()=>{if(!sb)return say("Connexion au serveur impossible.",1);const{error}=await sb.auth.signInWithPassword({email:$("em").value.trim(),password:$("pw").value});
+function creds(){const e=$("em").value.trim(),p=$("pw").value;if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(e)){say("Entrez une adresse e-mail valide.",1);$("em").focus();return null}if(p.length<6){say("Le mot de passe doit avoir au moins 6 caractères.",1);$("pw").focus();return null}return{email:e,password:p}}
+$("login").onclick=async()=>{if(!sb)return say("Connexion au serveur impossible.",1);const c=creds();if(!c)return;const{error}=await sb.auth.signInWithPassword(c);
  if(error)return say(/confirm/i.test(error.message)?"Confirmez d'abord votre e-mail (lien reçu par e-mail).":"E-mail ou mot de passe incorrect.",1);say("");who()};
-$("signup").onclick=async()=>{if(!sb)return say("Connexion au serveur impossible.",1);const{error}=await sb.auth.signUp({email:$("em").value.trim(),password:$("pw").value,options:{emailRedirectTo:location.origin+location.pathname}});
+$("signup").onclick=async()=>{if(!sb)return say("Connexion au serveur impossible.",1);const c=creds();if(!c)return;const{error}=await sb.auth.signUp({...c,options:{emailRedirectTo:location.origin+location.pathname}});
  say(error?"Erreur : "+error.message:"Compte créé. Ouvrez le lien reçu par e-mail, puis connectez-vous.",!!error)};
 $("logout").onclick=async e=>{e.preventDefault();await sb.auth.signOut();who();say("")};
 addEventListener("hashchange",route);
