@@ -280,7 +280,7 @@ tbody tr{transition:background .3s}tr.on td{background:#f2b7051f;color:var(--gol
 .adm .r{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}
 .adm input{width:100%;border:1.5px solid var(--line);border-radius:10px;padding:12px;background:var(--bg);color:var(--ink);font-size:16px}
 .adm button{margin-top:16px;background:var(--navy);color:#fff;border:0;border-radius:10px;min-height:48px;padding:0 22px;font-weight:700}
-.ok{color:#1fae4b;font-weight:600;margin-left:10px}
+.ok{color:#1fae4b;font-weight:600}.ok.err{color:#e5484d}.adm button.sec{background:none;color:var(--ink);border:1.5px solid var(--line)}.adm input{margin-bottom:2px}
 footer{background:var(--navy);color:#aab3d6;font-size:14px;padding:36px max(5vw,16px)}
 footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:16px}footer a{color:#aab3d6}
 @media(max-width:600px){.adm .r{grid-template-columns:minmax(0,1fr)}}
@@ -291,14 +291,26 @@ footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:16px}
 
 <section class="band" id="admin" hidden style="padding-top:0">
  <div class="adm">
-  <h2 style="font-size:24px">Taux bancaire du jour</h2>
-  <p style="color:var(--mute)">Secours : remplace le taux BNR sur cet appareil seulement.</p>
-  <div class="r">
-   <div><label for="r1">1 FCFA = ? RWF</label><input id="r1" inputmode="decimal"></div>
-   <div><label for="r2">1 RWF = ? FCFA</label><input id="r2" inputmode="decimal"></div>
+  <h2 style="font-size:24px">Espace agent · taux du jour</h2>
+  <div id="aOut">
+   <p style="color:var(--mute)">Connectez-vous pour publier le taux. Il s'affiche aussitôt pour tous les clients.</p>
+   <div class="r">
+    <div><label for="em">E-mail</label><input id="em" type="email" autocomplete="username"></div>
+    <div><label for="pw">Mot de passe</label><input id="pw" type="password" autocomplete="current-password"></div>
+   </div>
+   <button id="login">Se connecter</button> <button id="signup" class="sec">Créer mon compte</button>
   </div>
-  <p id="hint" style="color:var(--mute);font-size:14px;margin:10px 0 0">Entrez un taux : l'autre se calcule tout seul. Vous pouvez ensuite le modifier à la main.</p>
-  <button id="save">Enregistrer</button><span class="ok" id="ok"></span>
+  <div id="aIn" hidden>
+   <p style="color:var(--mute)">Connecté : <b id="who"></b> · <a href="#admin" id="logout">Se déconnecter</a></p>
+   <p id="cur" style="margin:6px 0 0;font-weight:600"></p>
+   <div class="r">
+    <div><label for="r1">1 FCFA = ? RWF</label><input id="r1" inputmode="decimal"></div>
+    <div><label for="r2">1 RWF = ? FCFA</label><input id="r2" inputmode="decimal"></div>
+   </div>
+   <p id="hint" style="color:var(--mute);font-size:14px;margin:10px 0 0">Entrez un taux : l'autre se calcule tout seul. Vous pouvez ensuite le modifier à la main.</p>
+   <button id="save">Publier ce taux</button> <button id="useBnr" class="sec">Revenir au taux BNR</button>
+  </div>
+  <p class="ok" id="ok" style="margin:12px 0 0"></p>
  </div>
 </section>
 
@@ -315,8 +327,9 @@ const PEG=655.957;/* 1 EUR = 655.957 FCFA, fixed by treaty */
 /* Latest official BNR rate, built in so the page always opens on the real bank rate; refreshed live from the BNR feed when the site is hosted */
 const BNR={eur:1606.440063,date:"2026-12-09"};
 const fromEur=(eur,date)=>({r1:Math.round(eur/PEG*1e4)/1e4,r2:Math.round(PEG/eur*1e4)/1e4,src:"bnr",date});
-let R=fromEur(BNR.eur,BNR.date);
-try{const s=JSON.parse(localStorage.getItem("cx-rate")||"null");if(s&&s.r1>0&&s.r2>0&&s.at&&new Date(s.at)>new Date(BNR.date+"T23:59"))R={...s,src:"man"}}catch(e){}
+let B=fromEur(BNR.eur,BNR.date),AG=null,R=B;
+const pick=()=>{R=AG&&AG.active?AG:B};
+const SB_URL="https://ihjptvugutknisakfzae.supabase.co",SB_KEY="sb_publishable_uIcHge7ERwDQTUKHf9nNsg_PuJzcTVK";let sb=null;
 const L={
 fr:{lab:"Vous envoyez",get:"Le bénéficiaire reçoit",fee:"Frais Cash Express",rate:"Taux bancaire",tot:"Total à payer",low:"Montant minimum : 25 000 FCFA. Contactez-nous pour les petits montants.",high:"Au-delà de 1 000 000 FCFA, contactez-nous pour un tarif.",wa:"Envoyer sur WhatsApp",upd:"Taux bancaire mis à jour le ",ex:"Taux d'exemple : l'agent ne l'a pas encore saisi.",msg:"Bonjour Cash Express, je veux envoyer",bnr:"Taux officiel BNR du ",TR:"Tchad → Rwanda",RT:"Rwanda → Tchad"},
 ar:{lab:"أنت ترسل",get:"المستفيد يستلم",fee:"رسوم كاش إكسبريس",rate:"سعر البنك",tot:"المجموع المطلوب دفعه",low:"الحد الأدنى 25 000 فرنك. تواصلوا معنا للمبالغ الصغيرة.",high:"أكثر من 1 000 000 فرنك، تواصلوا معنا.",wa:"أرسل عبر واتساب",upd:"تم تحديث سعر البنك في ",ex:"سعر تقريبي: لم يتم تحديثه بعد.",bnr:"السعر الرسمي للبنك الوطني الرواندي بتاريخ ",msg:"مرحبا كاش إكسبريس، أريد إرسال",TR:"من تشاد إلى رواندا",RT:"من رواندا إلى تشاد"},
@@ -339,7 +352,7 @@ function calc(){
  [...$("tb").rows].forEach((r,j)=>r.classList.toggle("on",j===i));
  const loc=lang==="fr"?"fr-FR":lang==="ar"?"ar-TD-u-nu-latn":"en-GB";
  const rateTxt0=tr?`1 FCFA = ${R.r1.toLocaleString(loc)} RWF`:`1 RWF = ${R.r2.toLocaleString(loc)} FCFA`;
- const rateTxt=rateTxt0;const upd=R.src==="bnr"?t.bnr+new Date(R.date+"T12:00").toLocaleDateString(loc,{day:"numeric",month:"long",year:"numeric"}):R.at?t.upd+new Date(R.at).toLocaleString(loc,{day:"numeric",month:"long",hour:"2-digit",minute:"2-digit"}):t.ex;
+ const rateTxt=rateTxt0;const upd=R.src==="agent"?t.upd+new Date(R.at).toLocaleString(loc,{day:"numeric",month:"long",hour:"2-digit",minute:"2-digit"}):R.src==="bnr"?t.bnr+new Date(R.date+"T12:00").toLocaleDateString(loc,{day:"numeric",month:"long",year:"numeric"}):R.at?t.upd+new Date(R.at).toLocaleString(loc,{day:"numeric",month:"long",hour:"2-digit",minute:"2-digit"}):t.ex;
  let h,msg;
  if(i<0){h=`<div class="rl">${t.tot}</div><div class="big">—</div><div class="warn">${fc<25e3?t.low:t.high}</div>`;msg=`${t.msg} ${nf(a)} ${cur} (${path}).`}
  else{const f=FEES[i][2],get=tr?a*R.r1:a*R.r2,feeC=tr?f:f/R.r2;
@@ -358,14 +371,28 @@ $("chips").onclick=e=>{const b=e.target.closest("button");if(b){last="send";$("a
 $("amt").addEventListener("input",()=>{last="send";const v=parse($("amt").value);$("amt").value=v?nf(v):"";calc()});
 $("rcv").addEventListener("input",()=>{last="get";const v=parse($("rcv").value);$("rcv").value=v?nf(v):"";calc()});
 $("sw").onclick=()=>{$("sw").classList.toggle("spin");setDir(dir==="TR"?"RT":"TR")};
-function route(){const a=location.hash==="#admin";$("admin").hidden=!a;if(a){$("r1").value=R.r1;$("r2").value=R.r2;own.clear();$("admin").scrollIntoView()}}
+function route(){const a=location.hash==="#admin";$("admin").hidden=!a;if(a){fill();$("admin").scrollIntoView()}}
+function fill(){$("r1").value=R.r1;$("r2").value=R.r2;own.clear();$("cur").textContent="Taux affiché aux clients : 1 FCFA = "+R.r1+" RWF ("+(R.src==="agent"?"votre taux":"taux BNR")+")"}
 /* typing one rate fills the other with its inverse, until that other one is edited by hand */
 const own=new Set(),num=v=>parseFloat(String(v).replace(",","."));
 const inv=x=>x>0?String(Math.round(1/x*1e4)/1e4):"";
 ["r1","r2"].forEach(id=>$(id).addEventListener("input",()=>{own.add(id);$("ok").textContent="";const o=id==="r1"?"r2":"r1";if(!own.has(o))$(o).value=inv(num($(id).value))}));
-$("save").onclick=()=>{const r1=parseFloat($("r1").value.replace(",",".")),r2=parseFloat($("r2").value.replace(",","."));
- if(!(r1>0&&r2>0)){$("ok").textContent="Taux invalide";return}
- R={r1,r2,at:Date.now()};try{localStorage.setItem("cx-rate",JSON.stringify(R))}catch(e){}$("ok").textContent="Enregistré ✓";calc()};
+const say=(m,e)=>{$("ok").textContent=m;$("ok").classList.toggle("err",!!e)};
+async function loadAgent(){if(!sb)return;const{data}=await sb.from("rates").select("*").eq("id",1).maybeSingle();
+ AG=data?{r1:+data.xaf_rwf,r2:+data.rwf_xaf,active:data.active,src:"agent",at:data.updated_at}:null;pick();calc();if(!$("admin").hidden&&!own.size)fill()}
+async function who(){const{data:{session}}=await sb.auth.getSession();const u=session&&session.user;$("aIn").hidden=!u;$("aOut").hidden=!!u;if(u)$("who").textContent=u.email}
+async function publish(active){if(!sb)return say("Connexion au serveur impossible.",1);
+ const r1=num($("r1").value),r2=num($("r2").value);if(active&&!(r1>0&&r2>0))return say("Taux invalide.",1);
+ const row=active?{id:1,xaf_rwf:r1,rwf_xaf:r2,active:true}:{id:1,xaf_rwf:AG?AG.r1:B.r1,rwf_xaf:AG?AG.r2:B.r2,active:false};
+ const{error}=await sb.from("rates").upsert(row);
+ if(error)return say(/row-level|permission|policy/i.test(error.message)?"Ce compte n'est pas autorisé à changer le taux.":"Erreur : "+error.message,1);
+ say(active?"Publié ✓ Tous les clients voient ce taux.":"Le taux BNR est de nouveau affiché ✓");await loadAgent();fill()}
+$("save").onclick=()=>publish(true);$("useBnr").onclick=()=>publish(false);
+$("login").onclick=async()=>{if(!sb)return say("Connexion au serveur impossible.",1);const{error}=await sb.auth.signInWithPassword({email:$("em").value.trim(),password:$("pw").value});
+ if(error)return say(/confirm/i.test(error.message)?"Confirmez d'abord votre e-mail (lien reçu par e-mail).":"E-mail ou mot de passe incorrect.",1);say("");who()};
+$("signup").onclick=async()=>{if(!sb)return say("Connexion au serveur impossible.",1);const{error}=await sb.auth.signUp({email:$("em").value.trim(),password:$("pw").value,options:{emailRedirectTo:location.href.split("#")[0]+"#admin"}});
+ say(error?"Erreur : "+error.message:"Compte créé. Ouvrez le lien reçu par e-mail, puis connectez-vous.",!!error)};
+$("logout").onclick=async e=>{e.preventDefault();await sb.auth.signOut();who();say("")};
 addEventListener("hashchange",route);
 /* scroll reveal */
 const io="IntersectionObserver" in window?new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add("in");io.unobserve(e.target)}}),{threshold:.12}):null;
@@ -386,11 +413,15 @@ const one=RIB.map(x=>{const[f,c]=x.split("|");return `<img src="img/${f}" alt=""
 async function bank(){try{const r=await fetch("https://api.frankfurter.dev/v2/providers/bnrrw/rates");if(!r.ok)return;const j=await r.json();
  const list=Array.isArray(j)?j:(j.rates&&!Array.isArray(j.rates)?Object.entries(j.rates).map(([q,v])=>({base:j.base,quote:q,rate:v,date:j.date})):j.rates||[]);
  const e=list.find(x=>x.quote==="RWF"&&(x.base||"EUR")==="EUR");if(!(e&&e.rate>0))return;
- const d=e.date||j.date;if(R.src==="bnr"&&d<R.date)return;R=fromEur(e.rate,d);calc()}catch(e){}}
+ const d=e.date||j.date;if(d<B.date)return;B=fromEur(e.rate,d);pick();calc()}catch(e){}}
 route();chips();
 let sl="fr";try{sl=localStorage.getItem("cx-lang")||"fr"}catch(e){}setLang(["fr","en","ar"].includes(sl)?sl:"fr");
 bank();
+function initSb(){try{if(!window.supabase)return;sb=supabase.createClient(SB_URL,SB_KEY);loadAgent().catch(()=>{});who();sb.auth.onAuthStateChange(()=>who());
+ sb.channel("rate").on("postgres_changes",{event:"*",schema:"public",table:"rates"},()=>loadAgent()).subscribe()}catch(e){}}
+if(window.supabase)initSb();else addEventListener("load",initSb);
 }
 </script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.js" defer></script>
 </body>
 </html>
