@@ -526,6 +526,14 @@ const fromEur=(eur,date)=>({r1:Math.round(eur/PEG*1e4)/1e4,r2:Math.round(PEG/eur
 let B=fromEur(BNR.eur,BNR.date),AG=null,R=B;
 const pick=()=>{R=AG&&AG.active?AG:B};
 const SB_URL="https://ihjptvugutknisakfzae.supabase.co",SB_KEY="sb_publishable_uIcHge7ERwDQTUKHf9nNsg_PuJzcTVK";let sb=null;
+/* agent rate first: last one seen on this phone shows instantly, then a direct request refreshes it */
+var READY=false;
+function setAG(row,save){AG=row?{r1:+row.xaf_rwf,r2:+row.rwf_xaf,active:!!row.active,src:"agent",at:row.updated_at}:null;pick();READY=true;
+ if(save)try{localStorage.setItem("cx-ag",JSON.stringify(row||{none:1}))}catch(e){}}
+try{const c=JSON.parse(localStorage.getItem("cx-ag")||"null");if(c)setAG(c.none?null:c,false)}catch(e){}
+fetch(SB_URL+"/rest/v1/rates?id=eq.1&select=xaf_rwf,rwf_xaf,active,updated_at",{headers:{apikey:SB_KEY}})
+ .then(r=>r.ok?r.json():Promise.reject()).then(rows=>{setAG(rows[0]||null,true);calc()}).catch(()=>{});
+setTimeout(()=>{if(!READY){READY=true;calc()}},4000);/* offline: fall back to the bank rate */
 const L={
 fr:{lab:"Vous envoyez",get:"Le bénéficiaire reçoit",fee:"Frais Cash Express",rate:"Taux bancaire",tot:"Total à payer",low:"Montant minimum : 25 000 FCFA. Contactez-nous pour les petits montants.",high:"Au-delà de 1 000 000 FCFA, contactez-nous pour un tarif.",wa:"Envoyer sur WhatsApp",upd:"Taux bancaire mis à jour le ",ex:"Taux d'exemple : l'agent ne l'a pas encore saisi.",msg:"Bonjour Cash Express, je veux envoyer",bnr:"Taux officiel BNR du ",TR:"Tchad → Rwanda",RT:"Rwanda → Tchad"},
 ar:{lab:"أنت ترسل",get:"المستفيد يستلم",fee:"رسوم كاش إكسبريس",rate:"سعر البنك",tot:"المجموع المطلوب دفعه",low:"الحد الأدنى 25 000 فرنك. تواصلوا معنا للمبالغ الصغيرة.",high:"أكثر من 1 000 000 فرنك، تواصلوا معنا.",wa:"أرسل عبر واتساب",upd:"تم تحديث سعر البنك في ",ex:"سعر تقريبي: لم يتم تحديثه بعد.",bnr:"السعر الرسمي للبنك الوطني الرواندي بتاريخ ",msg:"مرحبا كاش إكسبريس، أريد إرسال",TR:"من تشاد إلى رواندا",RT:"من رواندا إلى تشاد"},
@@ -541,6 +549,8 @@ const idx=x=>FEES.findIndex(([a,b])=>x>=a&&(x<b||(b===1e6&&x<=b)));
 $("tb").innerHTML=FEES.map(([a,b,f])=>`<tr><td class="num">${nf(a)} – ${nf(b)}</td><td class="num">${nf(f)} FCFA</td></tr>`).join("");
 function chips(){const c=dir==="TR"?[50e3,100e3,250e3,500e3]:[100e3,250e3,500e3,1e6];$("chips").innerHTML=c.map(v=>`<button data-v="${v}">${nf(v)}</button>`).join("")}
 function calc(){
+ if(!READY){$("res").innerHTML=`<div class="rl">${L[lang].tot}</div><div class="big">…</div>`;$("rcv").value=$("rcv").value&&last==="get"?$("rcv").value:"";
+  $("wR1").textContent=$("wR2").textContent="…";$("wSrc").textContent="";return}
  const t=L[lang],tr=dir==="TR",cur=tr?"FCFA":"RWF",oc=tr?"RWF":"FCFA",path=t[dir],rt=tr?R.r1:R.r2;
  let a;if(last==="get"){const g=parse($("rcv").value);a=Math.round(g/rt);$("amt").value=g?nf(a):""}else{a=parse($("amt").value);$("rcv").value=a?nf(a*rt):""}
  $("cur").textContent=cur;$("cur2").textContent=oc;$("lab").textContent=t.lab;$("lab2").textContent=t.get;
@@ -575,7 +585,7 @@ const inv=x=>x>0?String(Math.round(1/x*1e4)/1e4):"";
 ["r1","r2"].forEach(id=>$(id).addEventListener("input",()=>{own.add(id);$("ok").textContent="";const o=id==="r1"?"r2":"r1";if(!own.has(o))$(o).value=inv(num($(id).value))}));
 const say=(m,e)=>{$("ok").textContent=m;$("ok").classList.toggle("err",!!e)};
 async function loadAgent(){if(!sb)return;const{data}=await sb.from("rates").select("*").eq("id",1).maybeSingle();
- AG=data?{r1:+data.xaf_rwf,r2:+data.rwf_xaf,active:data.active,src:"agent",at:data.updated_at}:null;pick();calc();loadCh();if(!$("admin").hidden&&!own.size)fill()}
+ setAG(data,true);calc();loadCh();if(!$("admin").hidden&&!own.size)fill()}
 let SES=null,RECOV=false;
 function render(session){SES=session||null;if(RECOV)return;const u=SES&&SES.user;try{u?localStorage.setItem("cx-agent","1"):0}catch(e){}$("aNew").hidden=true;$("aIn").hidden=!u;$("aOut").hidden=!!u;if(u)$("who").textContent=u.email;document.dispatchEvent(new CustomEvent("cx-auth",{detail:u||null}))}
 async function who(){const{data:{session}}=await sb.auth.getSession();render(session)}
