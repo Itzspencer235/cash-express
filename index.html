@@ -3,6 +3,14 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#0b1638">
+<link rel="icon" type="image/png" href="icons/favicon-32.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Cash Express">
 <title>Cash Express Tchad Rwanda</title>
 <meta name="claude:search" content="Professional landing page for a money transfer agency between Chad and Rwanda with a live fee calculator. Visitors pick a direction, type an amount and instantly see the agency fee, the bank exchange rate, the total to pay and what the recipient receives, then send it on WhatsApp. Deep navy and gold with illustrated CFA franc and Rwandan franc banknotes that float and animate on scroll, in French with an English switch.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -315,13 +323,43 @@ footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:16px}
    </div>
    <p id="hint" style="color:var(--mute);font-size:14px;margin:10px 0 0">Entrez un taux : l'autre se calcule tout seul. Vous pouvez ensuite le modifier à la main.</p>
    <button id="save">Publier ce taux</button> <button id="useBnr" class="sec">Revenir au taux BNR</button>
+   <p style="margin:14px 0 0"><button id="instA" class="sec" hidden data-t="iA">Installer sur ce téléphone</button></p>
   </div>
   <p class="ok" id="ok" style="margin:12px 0 0"></p>
  </div>
 </section>
 
+<style>
+.inst{position:fixed;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom));z-index:30;max-width:520px;margin:0 auto;background:var(--navy);color:#fff;border-radius:16px;padding:12px 12px 12px 14px;display:flex;align-items:center;gap:12px;box-shadow:0 20px 40px -12px #000a;transform:translateY(140%);transition:transform .45s cubic-bezier(.2,.8,.2,1)}
+.inst.on{transform:none}.inst img{width:44px;height:44px;border-radius:11px;flex:none}
+.inst b{display:block;font:700 15px/1.2 Manrope,sans-serif}.inst span{font-size:13px;color:#b8c0e2}
+.inst .go{margin-inline-start:auto;background:var(--gold);color:var(--navy);border:0;border-radius:10px;min-height:42px;padding:0 14px;font-weight:700;flex:none}
+.inst .x{background:none;border:0;color:#aab3d6;width:36px;height:42px;font-size:22px;flex:none}
+.ios{position:fixed;inset:0;z-index:40;background:#0008;display:flex;align-items:flex-end;justify-content:center}
+.ios[hidden]{display:none}
+.ios>div{background:var(--card);color:var(--ink);width:min(520px,100%);border-radius:20px 20px 0 0;padding:22px 22px calc(22px + env(safe-area-inset-bottom))}
+.ios ol{padding-inline-start:20px;margin:12px 0 16px;display:grid;gap:10px}.ios svg{vertical-align:-4px}
+.ios button{width:100%;min-height:48px;border:0;border-radius:12px;background:var(--navy);color:#fff;font-weight:700}
+.instf{background:none;border:1px solid #ffffff30;color:#d5dbf2;border-radius:99px;padding:8px 14px;min-height:40px;font-weight:600}
+</style>
+<div class="inst" id="inst" role="dialog" aria-label="Installer l'application" hidden>
+ <img src="icons/icon-192.png" alt="">
+ <div><b data-t="iT">Installer Cash Express</b><span data-t="iS">Le calculateur sur votre écran d'accueil</span></div>
+ <button class="go" id="instGo" data-t="iB">Installer</button><button class="x" id="instX" aria-label="Fermer">×</button>
+</div>
+<div class="ios" id="ios" hidden><div>
+ <h3 style="font-size:20px" data-t="oT">Ajouter à l'écran d'accueil</h3>
+ <ol>
+  <li data-t="o1">Touchez le bouton Partager <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M8 7l4-4 4 4M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7"/></svg> du navigateur.</li>
+  <li data-t="o2">Choisissez « Sur l'écran d'accueil ».</li>
+  <li data-t="o3">Touchez « Ajouter ». L'icône Cash Express apparaît comme une application.</li>
+ </ol>
+ <button id="iosOk" data-t="oB">Compris</button>
+</div></div>
+
 <footer><div class="wrap">
  <span data-t="ft">© Cash Express · Tchad ⇄ Rwanda · Rapidité, Sûreté, Fiabilité</span>
+ <button class="instf" id="instF" hidden data-t="iF">Installer l'application</button>
 </div></footer>
 
 <script>
@@ -339,8 +377,8 @@ const L={
 fr:{lab:"Vous envoyez",get:"Le bénéficiaire reçoit",fee:"Frais Cash Express",rate:"Taux bancaire",tot:"Total à payer",low:"Montant minimum : 25 000 FCFA. Contactez-nous pour les petits montants.",high:"Au-delà de 1 000 000 FCFA, contactez-nous pour un tarif.",wa:"Envoyer sur WhatsApp",upd:"Taux bancaire mis à jour le ",ex:"Taux d'exemple : l'agent ne l'a pas encore saisi.",msg:"Bonjour Cash Express, je veux envoyer",bnr:"Taux officiel BNR du ",TR:"Tchad → Rwanda",RT:"Rwanda → Tchad"},
 ar:{lab:"أنت ترسل",get:"المستفيد يستلم",fee:"رسوم كاش إكسبريس",rate:"سعر البنك",tot:"المجموع المطلوب دفعه",low:"الحد الأدنى 25 000 فرنك. تواصلوا معنا للمبالغ الصغيرة.",high:"أكثر من 1 000 000 فرنك، تواصلوا معنا.",wa:"أرسل عبر واتساب",upd:"تم تحديث سعر البنك في ",ex:"سعر تقريبي: لم يتم تحديثه بعد.",bnr:"السعر الرسمي للبنك الوطني الرواندي بتاريخ ",msg:"مرحبا كاش إكسبريس، أريد إرسال",TR:"من تشاد إلى رواندا",RT:"من رواندا إلى تشاد"},
 en:{lab:"You send",get:"Recipient gets",fee:"Cash Express fee",rate:"Bank rate",tot:"Total to pay",low:"Minimum amount is 25,000 FCFA. Contact us for smaller amounts.",high:"Above 1,000,000 FCFA, contact us for a rate.",wa:"Send on WhatsApp",upd:"Bank rate updated ",ex:"Sample rate: not yet entered by the agent.",msg:"Hello Cash Express, I want to send",bnr:"Official BNR rate of ",TR:"Chad → Rwanda",RT:"Rwanda → Chad"}};
-const EN={tag:"Fast · Safe · Reliable",n1:"Calculator",n2:"Fees",n3:"Agencies",eb:"Money transfer Chad ⇄ Rwanda · 7 days a week",h1:"Send with confidence. <em>Know exactly</em> what arrives.",lead:"Fee, today's bank rate and the amount received, calculated live. Instant pickup in cash, Airtel Money in Chad or MTN Mobile Money in Rwanda.",imm:"Instant pickup",c1:"Calculate my transfer",c2:"Our agencies",cT:"Transfer calculator",lv:"Today's rate",d1:"Chad → Rwanda",d2:"Rwanda → Chad",s1b:"7 days",s1s:"Open every day",s2b:"Instant",s2s:"Same-day pickup",s3b:"Bank rate",s3s:"Not the Google rate",s4b:"Mobile Money",s4s:"Airtel Money and MTN MoMo",hE:"Simple and transparent",hT:"Three steps, no surprises",a1:"Calculate",a1p:"Pick the direction and type the amount: fee, rate and amount received appear instantly.",a2:"Confirm on WhatsApp",a2p:"One tap sends all the details to our agent, already filled in.",a3:"Recipient collects",a3p:"Cash pickup at the agency, or straight to Airtel Money or MTN Mobile Money.",tE:"Fee schedule",tT:"Clear fees, shown upfront",tS:"Fees depend on the amount sent, in FCFA. Your bracket lights up when you use the calculator.",thA:"Amount sent (FCFA)",thF:"Fee",nb:"Fees may change at any time. Under 25,000 or over 1,000,000 FCFA: contact us.",gE:"Our agencies",gT:"On both sides of the transfer",gS:"All key cities in Chad, including remote regions through Airtel Money, and Kigali in Rwanda.",aTd:"Bolo neighbourhood, near Nanoui restaurant",aRw:"Kabeza (Escalier), Kigali · Kimironko / Remera",pT:"Cash or Airtel Money",pR:"Cash or MTN Mobile Money",bT:"Ready to send? Message us on WhatsApp.",bB:"Chat on WhatsApp",ft:"© Cash Express · Chad ⇄ Rwanda · Fast, Safe, Reliable",demo:"Prototype: sample rate.",admL:"Agent area"};
-const AR={tag:"سرعة · أمان · موثوقية",n1:"الحاسبة",n2:"الرسوم",n3:"الوكالات",eb:"تحويل الأموال تشاد ⇄ رواندا · 7 أيام في الأسبوع",h1:"أرسل بثقة. <em>اعرف بالضبط</em> المبلغ الذي يصل.",lead:"الرسوم وسعر البنك لليوم والمبلغ المستلم، محسوبة فوراً. الاستلام فوري نقداً، أو عبر Airtel Money في تشاد أو MTN Mobile Money في رواندا.",imm:"استلام فوري",c1:"احسب تحويلي",c2:"وكالاتنا",cT:"حاسبة التحويل",lv:"سعر اليوم",d1:"تشاد ← رواندا",d2:"رواندا ← تشاد",s1b:"7/7",s1s:"مفتوح كل يوم",s2b:"فوري",s2s:"الاستلام في نفس اليوم",s3b:"سعر البنك",s3s:"وليس سعر جوجل",s4b:"موبايل موني",s4s:"Airtel Money و MTN MoMo",hE:"بسيط وواضح",hT:"ثلاث خطوات، بدون مفاجآت",a1:"احسب",a1p:"اختر الاتجاه واكتب المبلغ: تظهر الرسوم والسعر والمبلغ المستلم فوراً.",a2:"أكّد عبر واتساب",a2p:"بنقرة واحدة تُرسل كل التفاصيل إلى وكيلنا جاهزة.",a3:"المستفيد يستلم",a3p:"استلام نقدي في الوكالة، أو مباشرة على Airtel Money أو MTN Mobile Money.",tE:"جدول الرسوم",tT:"رسوم واضحة ومعروضة مسبقاً",tS:"تعتمد الرسوم على المبلغ المرسل بالفرنك الأفريقي. تضيء شريحتك عند استخدام الحاسبة.",thA:"المبلغ المرسل (فرنك)",thF:"الرسوم",nb:"الرسوم قابلة للتغيير في أي وقت. أقل من 25 000 أو أكثر من 1 000 000 فرنك: تواصلوا معنا.",gE:"وكالاتنا",gT:"حاضرون في البلدين",gS:"جميع المدن الرئيسية في تشاد، بما فيها المناطق البعيدة عبر Airtel Money، وكيغالي في رواندا.",aTd:"حي بولو، قرب مطعم نانوي",aRw:"كابيزا (إسكالييه)، كيغالي · كيميرونكو / ريميرا",pT:"نقداً أو Airtel Money",pR:"نقداً أو MTN Mobile Money",bT:"جاهز للإرسال؟ راسلنا على واتساب.",bB:"تواصل عبر واتساب",ft:"© كاش إكسبريس · تشاد ⇄ رواندا · سرعة، أمان، موثوقية",demo:"",admL:"فضاء الوكيل"};
+const EN={tag:"Fast · Safe · Reliable",n1:"Calculator",n2:"Fees",n3:"Agencies",eb:"Money transfer Chad ⇄ Rwanda · 7 days a week",h1:"Send with confidence. <em>Know exactly</em> what arrives.",lead:"Fee, today's bank rate and the amount received, calculated live. Instant pickup in cash, Airtel Money in Chad or MTN Mobile Money in Rwanda.",imm:"Instant pickup",c1:"Calculate my transfer",c2:"Our agencies",cT:"Transfer calculator",lv:"Today's rate",d1:"Chad → Rwanda",d2:"Rwanda → Chad",s1b:"7 days",s1s:"Open every day",s2b:"Instant",s2s:"Same-day pickup",s3b:"Bank rate",s3s:"Not the Google rate",s4b:"Mobile Money",s4s:"Airtel Money and MTN MoMo",hE:"Simple and transparent",hT:"Three steps, no surprises",a1:"Calculate",a1p:"Pick the direction and type the amount: fee, rate and amount received appear instantly.",a2:"Confirm on WhatsApp",a2p:"One tap sends all the details to our agent, already filled in.",a3:"Recipient collects",a3p:"Cash pickup at the agency, or straight to Airtel Money or MTN Mobile Money.",tE:"Fee schedule",tT:"Clear fees, shown upfront",tS:"Fees depend on the amount sent, in FCFA. Your bracket lights up when you use the calculator.",thA:"Amount sent (FCFA)",thF:"Fee",nb:"Fees may change at any time. Under 25,000 or over 1,000,000 FCFA: contact us.",gE:"Our agencies",gT:"On both sides of the transfer",gS:"All key cities in Chad, including remote regions through Airtel Money, and Kigali in Rwanda.",aTd:"Bolo neighbourhood, near Nanoui restaurant",aRw:"Kabeza (Escalier), Kigali · Kimironko / Remera",pT:"Cash or Airtel Money",pR:"Cash or MTN Mobile Money",bT:"Ready to send? Message us on WhatsApp.",bB:"Chat on WhatsApp",ft:"© Cash Express · Chad ⇄ Rwanda · Fast, Safe, Reliable",demo:"Prototype: sample rate.",admL:"Agent area",iT:"Install Cash Express",iS:"The calculator on your home screen",iB:"Install",iF:"Install the app",iA:"Install on this phone",oT:"Add to Home Screen",o1:"Tap the browser's Share button <svg width=\"18\" height=\"18\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M12 3v12M8 7l4-4 4 4M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7\"/></svg>.",o2:"Choose “Add to Home Screen”.",o3:"Tap “Add”. The Cash Express icon appears like an app.",oB:"Got it"};
+const AR={tag:"سرعة · أمان · موثوقية",n1:"الحاسبة",n2:"الرسوم",n3:"الوكالات",eb:"تحويل الأموال تشاد ⇄ رواندا · 7 أيام في الأسبوع",h1:"أرسل بثقة. <em>اعرف بالضبط</em> المبلغ الذي يصل.",lead:"الرسوم وسعر البنك لليوم والمبلغ المستلم، محسوبة فوراً. الاستلام فوري نقداً، أو عبر Airtel Money في تشاد أو MTN Mobile Money في رواندا.",imm:"استلام فوري",c1:"احسب تحويلي",c2:"وكالاتنا",cT:"حاسبة التحويل",lv:"سعر اليوم",d1:"تشاد ← رواندا",d2:"رواندا ← تشاد",s1b:"7/7",s1s:"مفتوح كل يوم",s2b:"فوري",s2s:"الاستلام في نفس اليوم",s3b:"سعر البنك",s3s:"وليس سعر جوجل",s4b:"موبايل موني",s4s:"Airtel Money و MTN MoMo",hE:"بسيط وواضح",hT:"ثلاث خطوات، بدون مفاجآت",a1:"احسب",a1p:"اختر الاتجاه واكتب المبلغ: تظهر الرسوم والسعر والمبلغ المستلم فوراً.",a2:"أكّد عبر واتساب",a2p:"بنقرة واحدة تُرسل كل التفاصيل إلى وكيلنا جاهزة.",a3:"المستفيد يستلم",a3p:"استلام نقدي في الوكالة، أو مباشرة على Airtel Money أو MTN Mobile Money.",tE:"جدول الرسوم",tT:"رسوم واضحة ومعروضة مسبقاً",tS:"تعتمد الرسوم على المبلغ المرسل بالفرنك الأفريقي. تضيء شريحتك عند استخدام الحاسبة.",thA:"المبلغ المرسل (فرنك)",thF:"الرسوم",nb:"الرسوم قابلة للتغيير في أي وقت. أقل من 25 000 أو أكثر من 1 000 000 فرنك: تواصلوا معنا.",gE:"وكالاتنا",gT:"حاضرون في البلدين",gS:"جميع المدن الرئيسية في تشاد، بما فيها المناطق البعيدة عبر Airtel Money، وكيغالي في رواندا.",aTd:"حي بولو، قرب مطعم نانوي",aRw:"كابيزا (إسكالييه)، كيغالي · كيميرونكو / ريميرا",pT:"نقداً أو Airtel Money",pR:"نقداً أو MTN Mobile Money",bT:"جاهز للإرسال؟ راسلنا على واتساب.",bB:"تواصل عبر واتساب",ft:"© كاش إكسبريس · تشاد ⇄ رواندا · سرعة، أمان، موثوقية",demo:"",admL:"فضاء الوكيل",iT:"ثبّت كاش إكسبريس",iS:"الحاسبة على شاشتك الرئيسية",iB:"تثبيت",iF:"تثبيت التطبيق",iA:"ثبّت على هذا الهاتف",oT:"أضف إلى الشاشة الرئيسية",o1:"اضغط زر المشاركة <svg width=\"18\" height=\"18\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M12 3v12M8 7l4-4 4 4M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7\"/></svg> في المتصفح.",o2:"اختر «إضافة إلى الشاشة الرئيسية».",o3:"اضغط «إضافة». تظهر أيقونة كاش إكسبريس كتطبيق.",oB:"فهمت"};
 const FR={};document.querySelectorAll("[data-t]").forEach(e=>FR[e.dataset.t]=e.innerHTML);
 let lang="fr",dir="TR",last="send";
 const $=id=>document.getElementById(id);
@@ -386,7 +424,7 @@ const say=(m,e)=>{$("ok").textContent=m;$("ok").classList.toggle("err",!!e)};
 async function loadAgent(){if(!sb)return;const{data}=await sb.from("rates").select("*").eq("id",1).maybeSingle();
  AG=data?{r1:+data.xaf_rwf,r2:+data.rwf_xaf,active:data.active,src:"agent",at:data.updated_at}:null;pick();calc();if(!$("admin").hidden&&!own.size)fill()}
 let SES=null,RECOV=false;
-function render(session){SES=session||null;if(RECOV)return;const u=SES&&SES.user;$("aNew").hidden=true;$("aIn").hidden=!u;$("aOut").hidden=!!u;if(u)$("who").textContent=u.email}
+function render(session){SES=session||null;if(RECOV)return;const u=SES&&SES.user;try{u?localStorage.setItem("cx-agent","1"):0}catch(e){}$("aNew").hidden=true;$("aIn").hidden=!u;$("aOut").hidden=!!u;if(u)$("who").textContent=u.email}
 async function who(){const{data:{session}}=await sb.auth.getSession();render(session)}
 async function publish(active){if(!sb)return say("Connexion au serveur impossible.",1);if(!SES){render(null);return say("Session expirée : reconnectez-vous.",1)}
  const r1=num($("r1").value),r2=num($("r2").value);if(active&&!(r1>0&&r2>0))return say("Taux invalide.",1);
@@ -410,8 +448,26 @@ $("setpw").onclick=async()=>{const p=$("pw2").value;if(p.length<6)return say("Le
  $("setpw").disabled=true;say("Enregistrement…");const{error}=await sb.auth.updateUser({password:p});$("setpw").disabled=false;
  if(error)return say("Erreur : "+error.message,1);
  RECOV=false;$("pw2").value="";history.replaceState(null,"","#admin");render(SES);fill();say("Mot de passe changé ✓ Vous êtes connecté.")};
-$("logout").onclick=async e=>{e.preventDefault();await sb.auth.signOut();who();say("")};
+$("logout").onclick=async e=>{e.preventDefault();try{localStorage.removeItem("cx-agent")}catch(e){}await sb.auth.signOut();who();say("")};
 addEventListener("hashchange",route);
+/* ---- install as an app (PWA) ---- */
+const standalone=matchMedia("(display-mode: standalone)").matches||navigator.standalone===true;
+const isIOS=/iphone|ipad|ipod/i.test(navigator.userAgent)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1);
+let deferred=null;const ls=(k,v)=>{try{return v===undefined?localStorage.getItem(k):localStorage.setItem(k,v)}catch(e){return null}};
+function canInstall(){return !standalone&&(deferred||isIOS)}
+function showInstall(){const ok=canInstall();["instF","instA"].forEach(id=>$(id).hidden=!ok);
+ const snooze=+(ls("cx-inst-off")||0);if(ok&&Date.now()-snooze>7*864e5){$("inst").hidden=false;setTimeout(()=>$("inst").classList.add("on"),1500)}}
+async function doInstall(){if(deferred){deferred.prompt();const r=await deferred.userChoice;deferred=null;hideBar();showInstall();return}if(isIOS)$("ios").hidden=false}
+function hideBar(){$("inst").classList.remove("on");setTimeout(()=>$("inst").hidden=true,450)}
+addEventListener("beforeinstallprompt",e=>{e.preventDefault();deferred=e;showInstall()});
+addEventListener("appinstalled",()=>{deferred=null;hideBar();["instF","instA"].forEach(id=>$(id).hidden=true)});
+$("instGo").onclick=doInstall;$("instF").onclick=doInstall;$("instA").onclick=doInstall;
+$("instX").onclick=()=>{ls("cx-inst-off",Date.now());hideBar()};
+$("iosOk").onclick=()=>{$("ios").hidden=true;hideBar()};$("ios").onclick=e=>{if(e.target.id==="ios")$("ios").hidden=true};
+if(isIOS)showInstall();
+/* the agent's installed app opens straight on the agent area */
+if(standalone&&ls("cx-agent")&&!location.hash)history.replaceState(null,"","#admin");
+if("serviceWorker" in navigator&&location.protocol==="https:")addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}));
 /* scroll reveal */
 const io="IntersectionObserver" in window?new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add("in");io.unobserve(e.target)}}),{threshold:.12}):null;
 document.querySelectorAll(".rv").forEach(el=>io?io.observe(el):el.classList.add("in"));
