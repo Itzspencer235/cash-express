@@ -141,7 +141,7 @@ function messages(t) {
   const toS = `Cash Express – Reçu\nCode : ${t.code}\nSens : ${dirTxt(t.direction)}\nMontant envoyé : ${nf(t.amount_sent)} ${t.currency_sent}\n` +
     `Frais : ${nf(t.fee)} ${t.currency_sent}\nTotal payé : ${nf(+t.amount_sent + +t.fee)} ${t.currency_sent}\nTaux : ${rate}\n` +
     `Bénéficiaire : ${t.recipient_name ? t.recipient_name + " · " : ""}${fmtPhone(t.recipient_phone)}\nReçoit : ${nf(t.amount_receive)} ${t.currency_receive}\n` +
-    `Date : ${when(t.created_at)}\nMerci de votre confiance.`;
+    `Date : ${when(t.created_at)}\nSuivez le retrait avec votre numéro et ce code : ${SITE}/#suivi\nMerci de votre confiance.`;
   return { toR, toS };
 }
 function showDone(t) {
