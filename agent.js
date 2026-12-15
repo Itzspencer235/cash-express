@@ -76,6 +76,7 @@ document.head.insertAdjacentHTML("beforeend", `<style>
 </style>`);
 
 /* ---------- tabs ---------- */
+let homed = false;
 function tab(p) {
   document.querySelectorAll("#tabs button").forEach(b => b.setAttribute("aria-selected", b.dataset.p === p));
   document.querySelectorAll("#aIn .pane").forEach(el => el.hidden = el.id !== "p-" + p);
@@ -225,9 +226,11 @@ function buildDash() {
   <div class="tiles" id="dCash"></div>
   <div id="dAdj"></div>
   <h3 style="margin-top:18px">Transferts</h3>
-  <input id="dQ" placeholder="Chercher : code, téléphone ou nom" autocomplete="off">
+  <div class="fg"><input id="dQ" placeholder="Chercher : code, téléphone ou nom" autocomplete="off">
+   <select id="dSt" aria-label="Statut"><option value="">Tous les statuts</option><option value="available">À payer (en attente)</option><option value="paid">Payés</option><option value="cancelled">Annulés</option></select></div>
   <div class="list" id="dList"></div>`;
   let tq; $("dQ").oninput = () => { clearTimeout(tq); tq = setTimeout(loadList, 300); };
+  $("dSt").onchange = loadList;
   if (role === "owner") {
     $("dAdj").innerHTML = `<details style="margin-top:10px"><summary style="cursor:pointer;font-weight:600">Ajuster la caisse (apport ou retrait d'argent)</summary>
      <div class="fg" style="margin-top:8px"><div><label for="aC">Pays</label><select id="aC"><option value="TD">Tchad (FCFA)</option><option value="RW">Rwanda (RWF)</option></select></div>
@@ -255,6 +258,7 @@ async function loadDash() {
 async function loadList() {
   const q = $("dQ").value.trim().replace(/[^\p{L}\p{N} +-]/gu, "");
   let req = CX.sb.from("transfers").select("*").order("created_at", { ascending: false }).limit(50);
+  if ($("dSt").value) req = req.eq("status", $("dSt").value);
   if (q) { const ph = normPhone(q), c = q.toUpperCase().replace(/^CX-?/, "");
     req = req.or(`code.ilike.%${c}%,recipient_phone.ilike.%${ph || q}%,sender_phone.ilike.%${ph || q}%,recipient_name.ilike.%${q}%,sender_name.ilike.%${q}%`); }
   const { data, error } = await req;
@@ -296,8 +300,10 @@ document.addEventListener("click", async e => { const b = e.target.closest("#sLi
 /* ---------- start when an agent logs in ---------- */
 async function start(u) {
   const box = document.querySelector("#admin .adm");
-  if (!u) { box.classList.remove("wide"); me = role = null; return; }
+  if (!u) { box.classList.remove("wide"); me = role = null; homed = false; return; }
   me = (u.email || "").toLowerCase(); box.classList.add("wide");
+  /* first login of a session: open on the dashboard (later refreshes keep the agent's tab) */
+  if (!homed) { homed = true; setTimeout(() => tab("dash"), 0); }
   const { data } = await CX.sb.from("staff").select("role,active,name").eq("email", me).maybeSingle();
   role = data && data.active ? data.role : null;
   document.querySelector('#tabs [data-p="staff"]').hidden = role !== "owner";
