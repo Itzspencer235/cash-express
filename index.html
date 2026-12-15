@@ -604,7 +604,7 @@ const say=(m,e)=>{$("ok").textContent=m;$("ok").classList.toggle("err",!!e)};
 async function loadAgent(){if(!sb)return;const{data}=await sb.from("rates").select("*").eq("id",1).maybeSingle();
  setAG(data,true);calc();loadCh();if(!$("admin").hidden&&!own.size)fill()}
 let SES=null,RECOV=false,keepIn=false;
-function render(session){SES=session||null;if(RECOV)return;const u=SES&&SES.user;if(!u&&keepIn)return;/* after a login, only a real sign-out may show the login form again */try{u?localStorage.setItem("cx-agent","1"):0}catch(e){}$("aNew").hidden=true;$("aIn").hidden=!u;$("aOut").hidden=!!u;if(u)$("who").textContent=u.email;document.dispatchEvent(new CustomEvent("cx-auth",{detail:u||null}))}
+function render(session){SES=session||null;if(RECOV)return;const u=SES&&SES.user;if(!u&&keepIn)return;/* after a login, only a real sign-out may show the login form again */try{u?localStorage.setItem("cx-agent-flag","1"):0}catch(e){}$("aNew").hidden=true;$("aIn").hidden=!u;$("aOut").hidden=!!u;if(u)$("who").textContent=u.email;document.dispatchEvent(new CustomEvent("cx-auth",{detail:u||null}))}
 async function who(){const{data:{session}}=await sb.auth.getSession();render(session)}
 async function publish(active){if(!sb)return say("Connexion au serveur impossible.",1);if(!SES){render(null);return say("Session expirée : reconnectez-vous.",1)}
  const r1=num($("r1").value),r2=num($("r2").value);if(active&&!(r1>0&&r2>0))return say("Taux invalide.",1);
@@ -642,7 +642,7 @@ $("setpw").onclick=async()=>{const p=$("pw2").value;if(p.length<6)return say("Le
  $("setpw").disabled=true;say("Enregistrement…");const{error}=await sb.auth.updateUser({password:p});$("setpw").disabled=false;
  if(error)return say("Erreur : "+error.message,1);
  RECOV=false;$("pw2").value="";history.replaceState(null,"","#admin");render(SES);fill();say("Mot de passe changé ✓ Vous êtes connecté.")};
-$("logout").onclick=async e=>{e.preventDefault();keepIn=false;try{localStorage.removeItem("cx-agent")}catch(e){}await sb.auth.signOut();who();say("")};
+$("logout").onclick=async e=>{e.preventDefault();keepIn=false;try{localStorage.removeItem("cx-agent-flag")}catch(e){}await sb.auth.signOut();who();say("")};
 addEventListener("hashchange",route);
 /* ---- welcome popup: today's rate + send / check ---- */
 function updWel(src){const loc=lang==="fr"?"fr-FR":lang==="ar"?"ar-TD-u-nu-latn":"en-GB",f=v=>v.toLocaleString(loc,{maximumFractionDigits:4});
@@ -714,7 +714,7 @@ $("instX").onclick=()=>{ls("cx-inst-off",Date.now());hideBar()};
 $("iosOk").onclick=()=>{$("ios").hidden=true;hideBar()};$("ios").onclick=e=>{if(e.target.id==="ios")$("ios").hidden=true};
 if(isIOS)showInstall();
 /* the agent's installed app opens straight on the agent area */
-if(standalone&&ls("cx-agent")&&!location.hash)history.replaceState(null,"","#admin");
+if(standalone&&ls("cx-agent-flag")&&!location.hash)history.replaceState(null,"","#admin");
 if("serviceWorker" in navigator&&location.protocol==="https:")addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}));
 /* scroll reveal */
 const io="IntersectionObserver" in window?new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add("in");io.unobserve(e.target)}}),{threshold:.12}):null;
@@ -759,7 +759,7 @@ $("tForm").addEventListener("submit",async e=>{e.preventDefault();const k=KT[lan
  else show("bad",esc(k.can)+". "+`<a class="wal" href="https://wa.me/250784183616?text=${encodeURIComponent("Cash Express : "+cd)}" target="_blank" rel="noopener">${esc(k.canS)}</a>`)});
 window.CX={get sb(){return sb},get ses(){return SES},get R(){return R},nf,parse,num,FEES,say,esc};
 route();chips();
-if(!AGENT&&!location.hash&&!(standalone&&ls("cx-agent")))openWel();
+if(!AGENT&&!location.hash&&!(standalone&&ls("cx-agent-flag")))openWel();
 let sl="fr";try{sl=localStorage.getItem("cx-lang")||"fr"}catch(e){}setLang(["fr","en","ar"].includes(sl)?sl:"fr");
 bank();
 function initSb(){try{if(!window.supabase){loadCh();return}sb=supabase.createClient(SB_URL,SB_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true,storageKey:"cx-agent"}});
