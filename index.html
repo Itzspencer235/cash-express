@@ -411,6 +411,7 @@ footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:16px}
    </div>
    <button id="login">Se connecter</button> <button id="signup" class="sec">Créer mon compte</button>
    <p style="margin:14px 0 0"><a href="#admin" id="forgot" style="color:var(--ink);font-weight:600">Mot de passe oublié ?</a></p>
+   <p id="lMsg" role="alert" style="margin:12px 0 0;font-weight:600;min-height:1em"></p>
   </div>
   <div id="aNew" hidden>
    <p style="color:var(--mute)">Choisissez un nouveau mot de passe.</p>
@@ -609,13 +610,19 @@ async function publish(active){if(!sb)return say("Connexion au serveur impossibl
  say(active?"Publié ✓ Tous les clients voient ce taux.":"Le taux BNR est de nouveau affiché ✓");await loadAgent();fill()}
 $("save").onclick=()=>publish(true);$("useBnr").onclick=()=>publish(false);
 function creds(){const e=$("em").value.trim(),p=$("pw").value;if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(e)){say("Entrez une adresse e-mail valide.",1);$("em").focus();return null}if(p.length<6){say("Le mot de passe doit avoir au moins 6 caractères.",1);$("pw").focus();return null}return{email:e,password:p}}
-$("login").onclick=async()=>{if(!sb)return say("Connexion au serveur impossible. Rechargez la page.",1);const c=creds();if(!c)return;
- const b=$("login");b.disabled=true;say("Connexion en cours…");
- try{/* never let the click fail silently: time out and show the real error */
-  const{data,error}=await Promise.race([sb.auth.signInWithPassword(c),new Promise((_,rj)=>setTimeout(()=>rj(new Error("Le serveur ne répond pas. Vérifiez la connexion et réessayez.")),15000))]);
-  if(error)return say(/confirm/i.test(error.message)?"Confirmez d'abord votre e-mail (lien reçu par e-mail).":"E-mail ou mot de passe incorrect.",1);
-  say("");$("pw").value="";render(data.session)}
- catch(e){say("Erreur : "+(e&&e.message||e),1)}
+$("login").onclick=async()=>{
+ const e=$("em").value.trim(),p=$("pw").value;
+ const lsay=(m,err)=>{const l=$("lMsg");l.textContent=m;l.style.color=err?"#b3261e":"#1b7f4b";l.scrollIntoView({block:"nearest",behavior:"smooth"})};
+ if(!sb)return lsay("Connexion au serveur impossible. Rechargez la page.",1);
+ if(!e){$("em").focus();return lsay("Entrez votre adresse e-mail.",1)}
+ if(!p){$("pw").focus();return lsay("Le champ mot de passe est vide. Tapez votre mot de passe puis cliquez Se connecter.",1)}
+ if(p.length<6){$("pw").focus();return lsay("Le mot de passe doit avoir au moins 6 caractères.",1)}
+ const b=$("login");b.disabled=true;lsay("Connexion en cours…");
+ try{/* never fail silently: time out and show the real error */
+  const{data,error}=await Promise.race([sb.auth.signInWithPassword({email:e,password:p}),new Promise((_,rj)=>setTimeout(()=>rj(new Error("Le serveur ne répond pas. Vérifiez la connexion et réessayez.")),15000))]);
+  if(error)return lsay(/confirm/i.test(error.message)?"Confirmez d'abord votre e-mail (lien reçu par e-mail).":"E-mail ou mot de passe incorrect.",1);
+  lsay("");$("pw").value="";render(data.session)}
+ catch(err){lsay("Erreur : "+(err&&err.message||err),1)}
  finally{b.disabled=false}};
 $("signup").onclick=async()=>{if(!sb)return say("Connexion au serveur impossible.",1);const c=creds();if(!c)return;const{error}=await sb.auth.signUp({...c,options:{emailRedirectTo:location.origin+location.pathname}});
  say(error?"Erreur : "+error.message:"Compte créé. Ouvrez le lien reçu par e-mail, puis connectez-vous.",!!error)};
