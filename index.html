@@ -599,8 +599,8 @@ const inv=x=>x>0?String(Math.round(1/x*1e4)/1e4):"";
 const say=(m,e)=>{$("ok").textContent=m;$("ok").classList.toggle("err",!!e)};
 async function loadAgent(){if(!sb)return;const{data}=await sb.from("rates").select("*").eq("id",1).maybeSingle();
  setAG(data,true);calc();loadCh();if(!$("admin").hidden&&!own.size)fill()}
-let SES=null,RECOV=false;
-function render(session){SES=session||null;if(RECOV)return;const u=SES&&SES.user;try{u?localStorage.setItem("cx-agent","1"):0}catch(e){}$("aNew").hidden=true;$("aIn").hidden=!u;$("aOut").hidden=!!u;if(u)$("who").textContent=u.email;document.dispatchEvent(new CustomEvent("cx-auth",{detail:u||null}))}
+let SES=null,RECOV=false,keepIn=false;
+function render(session){SES=session||null;if(RECOV)return;const u=SES&&SES.user;if(!u&&keepIn)return;/* after a login, only a real sign-out may show the login form again */try{u?localStorage.setItem("cx-agent","1"):0}catch(e){}$("aNew").hidden=true;$("aIn").hidden=!u;$("aOut").hidden=!!u;if(u)$("who").textContent=u.email;document.dispatchEvent(new CustomEvent("cx-auth",{detail:u||null}))}
 async function who(){const{data:{session}}=await sb.auth.getSession();render(session)}
 async function publish(active){if(!sb)return say("Connexion au serveur impossible.",1);if(!SES){render(null);return say("Session expirée : reconnectez-vous.",1)}
  const r1=num($("r1").value),r2=num($("r2").value);if(active&&!(r1>0&&r2>0))return say("Taux invalide.",1);
@@ -622,7 +622,7 @@ $("login").onclick=async()=>{
   const{data,error}=await Promise.race([sb.auth.signInWithPassword({email:e,password:p}),new Promise((_,rj)=>setTimeout(()=>rj(new Error("Le serveur ne répond pas. Vérifiez la connexion et réessayez.")),15000))]);
   if(error)return lsay(/confirm/i.test(error.message)?"Confirmez d'abord votre e-mail (lien reçu par e-mail).":"E-mail ou mot de passe incorrect.",1);
   if(!data||!data.session)return lsay("Connexion refusée par le serveur : rechargez la page et réessayez.",1);
-  $("pw").value="";render(data.session);
+  $("pw").value="";keepIn=true;render(data.session);
   if($("aIn").hidden)return lsay("Connecté, mais l'espace agent ne s'affiche pas : rechargez la page.",1);
   lsay("Connecté ✓")}
  catch(err){lsay("Erreur : "+(err&&err.message||err),1)}
@@ -639,7 +639,7 @@ $("setpw").onclick=async()=>{const p=$("pw2").value;if(p.length<6)return say("Le
  $("setpw").disabled=true;say("Enregistrement…");const{error}=await sb.auth.updateUser({password:p});$("setpw").disabled=false;
  if(error)return say("Erreur : "+error.message,1);
  RECOV=false;$("pw2").value="";history.replaceState(null,"","#admin");render(SES);fill();say("Mot de passe changé ✓ Vous êtes connecté.")};
-$("logout").onclick=async e=>{e.preventDefault();try{localStorage.removeItem("cx-agent")}catch(e){}await sb.auth.signOut();who();say("")};
+$("logout").onclick=async e=>{e.preventDefault();keepIn=false;try{localStorage.removeItem("cx-agent")}catch(e){}await sb.auth.signOut();who();say("")};
 addEventListener("hashchange",route);
 /* ---- welcome popup: today's rate + send / check ---- */
 function updWel(src){const loc=lang==="fr"?"fr-FR":lang==="ar"?"ar-TD-u-nu-latn":"en-GB",f=v=>v.toLocaleString(loc,{maximumFractionDigits:4});
@@ -765,6 +765,7 @@ function initSb(){try{if(!window.supabase){loadCh();return}sb=supabase.createCli
  document.addEventListener("visibilitychange",wake);addEventListener("focus",wake);loadAgent().catch(()=>{});who();sb.auth.onAuthStateChange((ev,session)=>{if(ev==="PASSWORD_RECOVERY"){SES=session||null;setTimeout(showNew,0);return}
    /* a stale empty read must never log the agent out of the screen: only real sign-outs or the first load do */
    if(!session&&ev!=="SIGNED_OUT"&&ev!=="INITIAL_SESSION")return;
+   if(ev==="SIGNED_OUT")keepIn=false;
    SES=session||null;setTimeout(()=>render(session),0)});
  sb.channel("rate").on("postgres_changes",{event:"*",schema:"public",table:"rates"},()=>loadAgent()).subscribe()}catch(e){}}
 if(window.supabase)initSb();else addEventListener("load",initSb);
