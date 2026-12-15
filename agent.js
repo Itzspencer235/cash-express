@@ -263,7 +263,7 @@ async function loadList() {
     req = req.or(`code.ilike.%${c}%,recipient_phone.ilike.%${ph || q}%,sender_phone.ilike.%${ph || q}%,recipient_name.ilike.%${q}%,sender_name.ilike.%${q}%`); }
   const { data, error } = await req;
   if (error) { $("dList").innerHTML = `<p class="msg err" style="padding:10px">${esc(errMsg(error))}</p>`; return; }
-  $("dList").innerHTML = data.length ? data.map(t => `<div class="row" data-c="${esc(t.code)}">
+  $("dList").innerHTML = (data || []).length ? (data || []).map(t => `<div class="row" data-c="${esc(t.code)}">
     <span class="c">${esc(t.code)}</span>
     <span><span class="num">${nf(t.amount_sent)} ${esc(t.currency_sent)} → ${nf(t.amount_receive)} ${esc(t.currency_receive)}</span><small>${esc(when(t.created_at))} · ${esc(t.recipient_name || fmtPhone(t.recipient_phone))}</small></span>
     ${pill(t.status)}</div>`).join("") : `<p style="padding:12px;color:var(--mute);margin:0">Aucun transfert${q ? " trouvé" : " pour l'instant"}.</p>`;
