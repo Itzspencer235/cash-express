@@ -412,6 +412,8 @@ footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:16px}
    <button id="login">Se connecter</button> <button id="signup" class="sec">Créer mon compte</button>
    <p style="margin:14px 0 0"><a href="#admin" id="forgot" style="color:var(--ink);font-weight:600">Mot de passe oublié ?</a></p>
    <p id="lMsg" role="alert" style="margin:12px 0 0;font-weight:600;min-height:1em"></p>
+   <p style="margin:14px 0 0"><button id="instA" class="sec">Installer l'espace agent</button></p>
+   <p id="iMsg" style="margin:10px 0 0;font-size:14px;color:var(--mute)"></p>
   </div>
   <div id="aNew" hidden>
    <p style="color:var(--mute)">Choisissez un nouveau mot de passe.</p>
@@ -420,6 +422,7 @@ footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:16px}
   </div>
   <div id="aIn" hidden>
    <p style="color:var(--mute)">Connecté : <b id="who"></b> · <a href="#admin" id="logout">Se déconnecter</a></p>
+   <p style="margin:0 0 6px"><button id="instB" class="sec" style="margin-top:0">Installer l'espace agent</button></p>
    <nav class="tabs" id="tabs" role="tablist">
     <button data-p="new" aria-selected="true">Nouveau</button><button data-p="pay">Payer</button><button data-p="dash">Tableau de bord</button><button data-p="rate">Taux</button><button data-p="staff" hidden>Agents</button>
    </nav>
@@ -435,8 +438,6 @@ footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:16px}
    </div>
    <p id="hint" style="color:var(--mute);font-size:14px;margin:10px 0 0">Entrez un taux : l'autre se calcule tout seul. Vous pouvez ensuite le modifier à la main.</p>
    <button id="save">Publier ce taux</button> <button id="useBnr" class="sec">Revenir au taux BNR</button>
-   <p style="margin:14px 0 0"><button id="instA" class="sec" hidden data-t="iA">Installer sur ce téléphone</button></p>
-   <p style="margin:10px 0 0;font-size:14px">Application agent à part (tableau de bord sur l'écran d'accueil) : <a href="agent" style="color:var(--ink);font-weight:600">ouvrir l'espace agent</a>, puis installez-la depuis le menu du navigateur.</p>
    </div>
   </div>
   <p class="ok" id="ok" style="margin:12px 0 0"></p>
@@ -703,13 +704,22 @@ const standalone=matchMedia("(display-mode: standalone)").matches||navigator.sta
 const isIOS=/iphone|ipad|ipod/i.test(navigator.userAgent)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1);
 let deferred=null;const ls=(k,v)=>{try{return v===undefined?localStorage.getItem(k):localStorage.setItem(k,v)}catch(e){return null}};
 function canInstall(){return !standalone&&(deferred||isIOS)}
-function showInstall(){const ok=canInstall();["instF","instA"].forEach(id=>$(id).hidden=!ok);
+function showInstall(){const ok=canInstall();["instF"].forEach(id=>$(id).hidden=!ok);
  const snooze=+(ls("cx-inst-off")||0);if(ok&&Date.now()-snooze>7*864e5){const bar=()=>{const go=()=>{if(scrollY<innerHeight*1.1)return;removeEventListener("scroll",go);$("inst").hidden=false;setTimeout(()=>$("inst").classList.add("on"),300)};addEventListener("scroll",go,{passive:true});go()};$("wel").hidden?bar():addEventListener("cx-wel-closed",bar,{once:true})}}
 async function doInstall(){if(deferred){deferred.prompt();const r=await deferred.userChoice;deferred=null;hideBar();showInstall();return}if(isIOS)$("ios").hidden=false}
 function hideBar(){$("inst").classList.remove("on");setTimeout(()=>$("inst").hidden=true,450)}
 addEventListener("beforeinstallprompt",e=>{e.preventDefault();deferred=e;showInstall()});
-addEventListener("appinstalled",()=>{deferred=null;hideBar();["instF","instA"].forEach(id=>$(id).hidden=true)});
-$("instGo").onclick=doInstall;$("instF").onclick=doInstall;$("instA").onclick=doInstall;
+addEventListener("appinstalled",()=>{deferred=null;hideBar();$("instF").hidden=true;imsg("L'espace agent est installé ✓")});
+/* agent app install: the agent area (/agent) has its own manifest, so its install prompt is the right one there */
+function imsg(t){["iMsg","lMsg"].forEach(id=>{const el=$(id);if(el)el.textContent=t})}
+function agentInstall(){
+ if(standalone)return imsg("L'espace agent est déjà installé sur ce téléphone.");
+ if(!AGENT)return location.assign("/agent");
+ if(deferred)return doInstall();
+ if(isIOS)return $("ios").hidden=false;
+ imsg("Dans le menu du navigateur (⋮), choisissez « Installer l'application » ou « Installer Agents CX ».");
+}
+$("instGo").onclick=doInstall;$("instF").onclick=doInstall;$("instA").onclick=agentInstall;$("instB").onclick=agentInstall;
 $("instX").onclick=()=>{ls("cx-inst-off",Date.now());hideBar()};
 $("iosOk").onclick=()=>{$("ios").hidden=true;hideBar()};$("ios").onclick=e=>{if(e.target.id==="ios")$("ios").hidden=true};
 if(isIOS)showInstall();
