@@ -84,6 +84,28 @@ document.head.insertAdjacentHTML("beforeend", `<style>
   .row>span:nth-child(2){grid-column:1/-1;grid-row:2;min-width:0;overflow-wrap:anywhere}
   .row small{white-space:normal}
 }
+/* polish: a calmer, more professional look (colours from the site: navy, gold, maroon) */
+.adm{border:1px solid var(--line);box-shadow:0 24px 50px -30px #0b1638cc}
+.adm h2{letter-spacing:-.01em}
+.adm h2::before{content:"";display:block;width:44px;height:4px;border-radius:2px;margin-bottom:12px;background:linear-gradient(90deg,var(--gold),var(--mar2))}
+.adm button{border-radius:12px;transition:filter .2s,transform .1s,box-shadow .2s;box-shadow:0 8px 18px -12px #0b1638;letter-spacing:.01em}
+.adm button:hover{filter:brightness(1.12)}
+.adm button:active{transform:scale(.98)}
+.adm button.sec{box-shadow:none;background:#fff;border-color:var(--line)}
+.adm button.sec:hover{border-color:var(--navy);filter:none}
+#admin .tabs button{transition:background .2s,color .2s,border-color .2s}
+#admin .tabs button:not([aria-selected=true]):hover{border-color:var(--navy);color:var(--navy)}
+.adm input:focus,.adm select:focus{outline:none;border-color:var(--navy);background:#fff;box-shadow:0 0 0 4px #0b163822}
+.pane h3{font-size:13px;font-weight:700;text-transform:uppercase;letter-spacing:.09em;color:var(--mute);margin:22px 0 10px}
+.tile{border:1px solid var(--line);border-left:4px solid var(--gold);background:#fff;box-shadow:0 10px 24px -20px #0b1638}
+.tile span{font-size:12px;letter-spacing:.02em}
+.tile.cash{background:linear-gradient(135deg,var(--navy),var(--navy2));border-color:var(--navy);border-left-color:var(--gold)}
+.tile.cash b{color:#fff}
+.list{border-radius:14px;box-shadow:0 10px 24px -22px #0b1638;background:#fff}
+.row{transition:background .15s}
+.row:hover{background:#f4f6fb}
+.row .c{color:var(--navy)}
+.adm .seg{border-radius:12px}
 </style>`);
 
 /* ---------- tabs ---------- */
