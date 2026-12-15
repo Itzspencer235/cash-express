@@ -84,28 +84,65 @@ document.head.insertAdjacentHTML("beforeend", `<style>
   .row>span:nth-child(2){grid-column:1/-1;grid-row:2;min-width:0;overflow-wrap:anywhere}
   .row small{white-space:normal}
 }
-/* polish: a calmer, more professional look (colours from the site: navy, gold, maroon) */
-.adm{border:1px solid var(--line);box-shadow:0 24px 50px -30px #0b1638cc}
-.adm h2{letter-spacing:-.01em}
-.adm h2::before{content:"";display:block;width:44px;height:4px;border-radius:2px;margin-bottom:12px;background:linear-gradient(90deg,var(--gold),var(--mar2))}
-.adm button{border-radius:12px;transition:filter .2s,transform .1s,box-shadow .2s;box-shadow:0 8px 18px -12px #0b1638;letter-spacing:.01em}
-.adm button:hover{filter:brightness(1.12)}
-.adm button:active{transform:scale(.98)}
-.adm button.sec{box-shadow:none;background:#fff;border-color:var(--line)}
-.adm button.sec:hover{border-color:var(--navy);filter:none}
-#admin .tabs button{transition:background .2s,color .2s,border-color .2s}
-#admin .tabs button:not([aria-selected=true]):hover{border-color:var(--navy);color:var(--navy)}
-.adm input:focus,.adm select:focus{outline:none;border-color:var(--navy);background:#fff;box-shadow:0 0 0 4px #0b163822}
-.pane h3{font-size:13px;font-weight:700;text-transform:uppercase;letter-spacing:.09em;color:var(--mute);margin:22px 0 10px}
-.tile{border:1px solid var(--line);border-left:4px solid var(--gold);background:#fff;box-shadow:0 10px 24px -20px #0b1638}
-.tile span{font-size:12px;letter-spacing:.02em}
-.tile.cash{background:linear-gradient(135deg,var(--navy),var(--navy2));border-color:var(--navy);border-left-color:var(--gold)}
-.tile.cash b{color:#fff}
-.list{border-radius:14px;box-shadow:0 10px 24px -22px #0b1638;background:#fff}
-.row{transition:background .15s}
-.row:hover{background:#f4f6fb}
-.row .c{color:var(--navy)}
-.adm .seg{border-radius:12px}
+/* ===== agent app shell (only on the agent page) ===== */
+body.agent{background:#eef1f8}
+body.agent .band#admin{padding:0 0 96px}
+body.agent .adm,body.agent .adm.wide{max-width:none;margin:0;border:0;border-radius:0;box-shadow:none;background:transparent;padding:0}
+.ah{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:12px;padding:calc(12px + env(safe-area-inset-top)) 18px 12px;background:linear-gradient(120deg,#0b1638,#13224f);color:#fff;box-shadow:0 10px 30px -18px #000}
+.ah::after{content:"";position:absolute;left:0;right:0;bottom:0;height:3px;background:linear-gradient(90deg,var(--gold),var(--mar2))}
+.ah .lg{width:40px;height:40px;border-radius:12px;display:grid;place-items:center;background:linear-gradient(135deg,#f2b705,#f0a43a);flex:none}
+.ah .lg svg{width:22px;height:22px}
+.ah b{display:block;white-space:nowrap;font:800 17px/1.1 Manrope,sans-serif}.ah small{display:block;color:#aab3d6;font-size:12px;margin-top:2px}
+.ah .me{margin-inline-start:auto;display:flex;align-items:center;gap:8px;min-width:0}
+.ah .me span{max-width:96px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:12.5px;color:#c9cfee}
+.ah .me a{color:#fff;background:#ffffff18;border:1px solid #ffffff30;border-radius:10px;padding:8px 12px;font-size:13px;font-weight:700;text-decoration:none;white-space:nowrap}
+body.agent .adm>h2,body.agent #aIn>p{display:none}
+body.agent #aIn{padding:0 14px}
+body.agent #aOut{max-width:440px;margin:6vh 14px 0;background:#fff;border-radius:20px;padding:28px 24px;box-shadow:0 30px 60px -30px #0b1638aa}
+body.agent #aOut::before{content:"Espace agent";display:block;font:800 24px Manrope,sans-serif;color:var(--navy);margin-bottom:4px}
+body.agent #aOut>p:first-child{margin-top:0}
+body.agent .pane{background:#fff;border-radius:18px;padding:18px 16px;margin-top:14px;box-shadow:0 14px 34px -26px #0b1638}
+body.agent #aIn .pane#p-dash{background:transparent;box-shadow:none;padding:0}
+.pane h3{font-size:12px;font-weight:800;text-transform:uppercase;letter-spacing:.1em;color:var(--mute);margin:20px 0 10px}
+.pane h3:first-child{margin-top:2px}
+/* bottom navigation on phones, top tabs on larger screens */
+body.agent #tabs{position:fixed;left:0;right:0;bottom:0;z-index:30;display:flex;gap:0;margin:0;padding:6px 6px calc(6px + env(safe-area-inset-bottom));background:#fff;border-top:1px solid var(--line);box-shadow:0 -12px 30px -20px #0b1638;overflow:visible}
+body.agent #admin .tabs button{flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;gap:3px;border:0;border-radius:12px;background:none;color:var(--mute);min-height:54px;padding:6px 2px;font-size:11px;font-weight:700}
+body.agent #admin .tabs button svg{width:22px;height:22px;flex:none}
+body.agent #admin .tabs button{white-space:nowrap}
+body.agent #admin .tabs button[aria-selected=true]{background:#0b16380f;color:var(--navy)}
+body.agent #admin .tabs button[aria-selected=true] svg{color:var(--mar2)}
+@media(min-width:480px){body.agent #aOut{margin-inline:auto}}
+@media(min-width:761px){
+ body.agent #aIn,.ah{padding-inline:max(24px,calc((100vw - 980px)/2))}
+ body.agent #tabs{position:static;display:inline-flex;margin:18px 0 0;padding:5px;border:1px solid var(--line);border-radius:14px;box-shadow:none}
+ body.agent #admin .tabs button{flex-direction:row;gap:8px;min-height:42px;padding:0 16px;font-size:14px}
+ body.agent .band#admin{padding-bottom:48px}
+}
+/* KPI cards */
+.tile{position:relative;border:1px solid #e3e7f3;border-radius:16px;background:#fff;padding:14px;box-shadow:0 14px 30px -24px #0b1638}
+.tile span{font-size:12px;color:var(--mute);font-weight:600}
+.tile b{font:800 20px/1.25 Manrope,sans-serif;color:var(--navy);margin-top:4px}
+.tile.cash{background:linear-gradient(135deg,#0b1638,#1a2d63);border:0;color:#fff;overflow:hidden}
+.tile.cash::after{content:"";position:absolute;right:-24px;top:-24px;width:90px;height:90px;border-radius:50%;background:#f2b7051f}
+.tile.cash b{color:#fff}.tile.cash span{color:#aab3d6}
+.tiles{gap:12px}
+/* controls */
+.adm input,.adm select{border-radius:12px;border:1.5px solid #dfe4f1;background:#f7f8fc}
+.adm input:focus,.adm select:focus{outline:none;border-color:var(--navy);background:#fff;box-shadow:0 0 0 4px #0b163820}
+.adm button{border-radius:12px;font-weight:700;box-shadow:0 10px 20px -14px #0b1638;transition:filter .2s,transform .1s}
+.adm button:not(.sec):not(.mini):not([data-p]){background:linear-gradient(135deg,#0b1638,#1a2d63)}
+body.agent #admin .tabs button{box-shadow:none}
+.adm button:hover{filter:brightness(1.1)}.adm button:active{transform:scale(.98)}
+.adm button.sec{background:#fff;box-shadow:none}
+.adm .seg{background:#eef1f8;border-radius:14px;padding:4px}
+.adm .seg button{box-shadow:none}
+.adm .seg button[aria-pressed=true]{background:linear-gradient(135deg,#0b1638,#1a2d63);box-shadow:0 8px 16px -10px #0b1638}
+/* transfer list */
+.list{background:#fff;border:1px solid #e3e7f3;border-radius:16px;box-shadow:0 14px 30px -26px #0b1638}
+.row{padding:14px;transition:background .15s}.row:hover{background:#f6f8fd}
+.row .c{color:var(--navy);font:800 15px Manrope,sans-serif}
+.pill{font-size:12px;padding:4px 11px}
 </style>`);
 
 /* ---------- tabs ---------- */
@@ -345,6 +382,19 @@ async function start(u) {
   if (!rt) rt = CX.sb.channel("transfers").on("postgres_changes", { event: "*", schema: "public", table: "transfers" }, () => {
     if (!$("p-dash").hidden) loadDash(); }).subscribe();
 }
+/* agent app header and tab icons */
+(function () {
+  if (!document.body.classList.contains("agent")) return;
+  const adm = document.querySelector("#admin .adm");
+  const h = document.createElement("div"); h.className = "ah";
+  h.innerHTML = `<span class="lg"><svg viewBox="0 0 24 24" fill="none" stroke="#0b1638" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M7 4v16M3 16l4 4 4-4M17 20V4M13 8l4-4 4 4"/></svg></span><div><b>Cash Express</b><small>Espace agent</small></div><div class="me"><span id="ahWho"></span><a href="#admin" id="ahOut">Quitter</a></div>`;
+  adm.parentNode.insertBefore(h, adm);
+  const I = { new: "M12 5v14M5 12h14", pay: "M20 6 9 17l-5-5", dash: "M4 20V10M10 20V4M16 20v-8M22 20H2", rate: "M3 17l6-6 4 4 8-8M15 7h6v6", staff: "M16 11a4 4 0 1 0-8 0M4 20a8 8 0 0 1 16 0" };
+  document.querySelectorAll("#tabs button[data-p]").forEach(b => { const d = I[b.dataset.p]; if (d) b.insertAdjacentHTML("afterbegin", `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="${d}"/></svg>`); });
+  $("ahOut").onclick = e => { e.preventDefault(); $("logout").click(); };
+  document.addEventListener("cx-auth", e => { const u = e.detail; h.querySelector(".me").style.display = u ? "flex" : "none"; $("ahWho").textContent = u ? u.email : ""; });
+  h.querySelector(".me").style.display = "none";
+})();
 document.addEventListener("cx-auth", e => start(e.detail).catch(() => {}));
 if (CX.ses && CX.ses.user) start(CX.ses.user).catch(() => {});
 })();
