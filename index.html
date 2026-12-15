@@ -458,7 +458,7 @@ footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:16px}
 .instf{background:none;border:1px solid #ffffff30;color:#d5dbf2;border-radius:99px;padding:8px 14px;min-height:40px;font-weight:600}
 </style>
 <style>
-.agent>*:not(#admin):not(script):not(svg):not(link){display:none!important}
+.agent>*:not(#admin):not(#ios):not(script):not(svg):not(link){display:none!important}
 .wel{position:fixed;inset:0;z-index:50;background:#070c1fcc;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);display:flex;align-items:center;justify-content:center;padding:16px;opacity:0;transition:opacity .3s}
 .wel.on{opacity:1}.wel[hidden]{display:none}
 .wel>div{position:relative;width:min(440px,100%);max-height:calc(100vh - 32px);overflow:auto;background:var(--card);color:var(--ink);border-radius:24px;box-shadow:0 40px 80px -20px #000c;transform:translateY(20px) scale(.97);transition:transform .35s cubic-bezier(.2,.8,.2,1)}
@@ -710,6 +710,8 @@ async function doInstall(){if(deferred){deferred.prompt();const r=await deferred
 function hideBar(){$("inst").classList.remove("on");setTimeout(()=>$("inst").hidden=true,450)}
 addEventListener("beforeinstallprompt",e=>{e.preventDefault();deferred=e;showInstall()});
 addEventListener("appinstalled",()=>{deferred=null;hideBar();$("instF").hidden=true;imsg("L'espace agent est installé ✓")});
+/* on iPhone the agent page explains the install straight away */
+if(AGENT&&isIOS&&!standalone)imsg("Pour installer sur iPhone : touchez le bouton Partager (carré avec flèche), puis « Sur l'écran d'accueil ».");
 /* agent app install: the agent area (/agent) has its own manifest, so its install prompt is the right one there */
 function imsg(t){["iMsg","lMsg"].forEach(id=>{const el=$(id);if(el)el.textContent=t})}
 function agentInstall(){
