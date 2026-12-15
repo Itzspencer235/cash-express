@@ -436,7 +436,7 @@ footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:16px}
    <p id="hint" style="color:var(--mute);font-size:14px;margin:10px 0 0">Entrez un taux : l'autre se calcule tout seul. Vous pouvez ensuite le modifier à la main.</p>
    <button id="save">Publier ce taux</button> <button id="useBnr" class="sec">Revenir au taux BNR</button>
    <p style="margin:14px 0 0"><button id="instA" class="sec" hidden data-t="iA">Installer sur ce téléphone</button></p>
-   <p style="margin:10px 0 0;font-size:14px">Application agent à part (tableau de bord sur l'écran d'accueil) : <a href="agent.html" style="color:var(--ink);font-weight:600">ouvrir l'espace agent</a>, puis installez-la depuis le menu du navigateur.</p>
+   <p style="margin:10px 0 0;font-size:14px">Application agent à part (tableau de bord sur l'écran d'accueil) : <a href="agent" style="color:var(--ink);font-weight:600">ouvrir l'espace agent</a>, puis installez-la depuis le menu du navigateur.</p>
    </div>
   </div>
   <p class="ok" id="ok" style="margin:12px 0 0"></p>
@@ -457,6 +457,7 @@ footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:16px}
 .instf{background:none;border:1px solid #ffffff30;color:#d5dbf2;border-radius:99px;padding:8px 14px;min-height:40px;font-weight:600}
 </style>
 <style>
+.agent>*:not(#admin):not(script):not(svg):not(link){display:none!important}
 .wel{position:fixed;inset:0;z-index:50;background:#070c1fcc;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);display:flex;align-items:center;justify-content:center;padding:16px;opacity:0;transition:opacity .3s}
 .wel.on{opacity:1}.wel[hidden]{display:none}
 .wel>div{position:relative;width:min(440px,100%);max-height:calc(100vh - 32px);overflow:auto;background:var(--card);color:var(--ink);border-radius:24px;box-shadow:0 40px 80px -20px #000c;transform:translateY(20px) scale(.97);transition:transform .35s cubic-bezier(.2,.8,.2,1)}
@@ -524,6 +525,9 @@ footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:16px}
 
 <script>
 {
+/* /agent is the agent dashboard: same file, shown without the public site */
+const AGENT=/\/agent\/?$/.test(location.pathname);
+if(AGENT){document.body.classList.add("agent");document.querySelector('link[rel="manifest"]').href="agent.webmanifest"}
 const FEES=[[25e3,5e4,2000],[5e4,75e3,2500],[75e3,1e5,5000],[1e5,125e3,5500],[125e3,15e4,6000],[15e4,175e3,7000],[175e3,2e5,9000],[2e5,25e4,10000],[25e4,3e5,10500],[3e5,35e4,11500],[35e4,4e5,12000],[4e5,45e4,14000],[45e4,5e5,15000],[5e5,55e4,16000],[55e4,6e5,17500],[6e5,65e4,20000],[65e4,7e5,21000],[7e5,75e4,22000],[75e4,8e5,23000],[8e5,85e4,25000],[85e4,9e5,26000],[9e5,95e4,27000],[95e4,1e6,30000]];
 const WA={TR:"250784183616",RT:"250784183616"};
 const PEG=655.957;/* 1 EUR = 655.957 FCFA, fixed by treaty */
@@ -590,7 +594,7 @@ $("chips").onclick=e=>{const b=e.target.closest("button");if(b){last="send";$("a
 $("amt").addEventListener("input",()=>{last="send";const v=parse($("amt").value);$("amt").value=v?nf(v):"";calc()});
 $("rcv").addEventListener("input",()=>{last="get";const v=parse($("rcv").value);$("rcv").value=v?nf(v):"";calc()});
 $("sw").onclick=()=>{$("sw").classList.toggle("spin");setDir(dir==="TR"?"RT":"TR")};
-function route(){const a=location.hash==="#admin";$("admin").hidden=!a;if(a){fill();$("admin").scrollIntoView()}}
+function route(){const a=AGENT||location.hash==="#admin";$("admin").hidden=!a;if(a){fill();$("admin").scrollIntoView()}}
 function fill(){$("r1").value=R.r1;$("r2").value=R.r2;own.clear();$("cur").textContent="Taux affiché aux clients : 1 FCFA = "+R.r1+" RWF ("+(R.src==="agent"?"votre taux":"taux BNR")+")"}
 /* typing one rate fills the other with its inverse, until that other one is edited by hand */
 const own=new Set(),num=v=>parseFloat(String(v).replace(",","."));
@@ -622,9 +626,7 @@ $("login").onclick=async()=>{
   const{data,error}=await Promise.race([sb.auth.signInWithPassword({email:e,password:p}),new Promise((_,rj)=>setTimeout(()=>rj(new Error("Le serveur ne répond pas. Vérifiez la connexion et réessayez.")),15000))]);
   if(error)return lsay(/confirm/i.test(error.message)?"Confirmez d'abord votre e-mail (lien reçu par e-mail).":"E-mail ou mot de passe incorrect.",1);
   if(!data||!data.session)return lsay("Connexion refusée par le serveur : rechargez la page et réessayez.",1);
-  $("pw").value="";keepIn=true;render(data.session);
-  if($("aIn").hidden)return lsay("Connecté, mais l'espace agent ne s'affiche pas : rechargez la page.",1);
-  lsay("Connecté ✓")}
+  $("pw").value="";lsay("Connecté ✓ · ouverture du tableau de bord…");location.assign("/agent")}
  catch(err){lsay("Erreur : "+(err&&err.message||err),1)}
  finally{b.disabled=false}};
 $("signup").onclick=async()=>{if(!sb)return say("Connexion au serveur impossible.",1);const c=creds();if(!c)return;const{error}=await sb.auth.signUp({...c,options:{emailRedirectTo:location.origin+location.pathname}});
@@ -756,7 +758,7 @@ $("tForm").addEventListener("submit",async e=>{e.preventDefault();const k=KT[lan
  else show("bad",esc(k.can)+". "+`<a class="wal" href="https://wa.me/250784183616?text=${encodeURIComponent("Cash Express : "+cd)}" target="_blank" rel="noopener">${esc(k.canS)}</a>`)});
 window.CX={get sb(){return sb},get ses(){return SES},get R(){return R},nf,parse,num,FEES,say,esc};
 route();chips();
-if(!location.hash&&!(standalone&&ls("cx-agent")))openWel();
+if(!AGENT&&!location.hash&&!(standalone&&ls("cx-agent")))openWel();
 let sl="fr";try{sl=localStorage.getItem("cx-lang")||"fr"}catch(e){}setLang(["fr","en","ar"].includes(sl)?sl:"fr");
 bank();
 function initSb(){try{if(!window.supabase){loadCh();return}sb=supabase.createClient(SB_URL,SB_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true,storageKey:"cx-agent"}});
