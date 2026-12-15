@@ -608,8 +608,14 @@ async function publish(active){if(!sb)return say("Connexion au serveur impossibl
  say(active?"Publié ✓ Tous les clients voient ce taux.":"Le taux BNR est de nouveau affiché ✓");await loadAgent();fill()}
 $("save").onclick=()=>publish(true);$("useBnr").onclick=()=>publish(false);
 function creds(){const e=$("em").value.trim(),p=$("pw").value;if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(e)){say("Entrez une adresse e-mail valide.",1);$("em").focus();return null}if(p.length<6){say("Le mot de passe doit avoir au moins 6 caractères.",1);$("pw").focus();return null}return{email:e,password:p}}
-$("login").onclick=async()=>{if(!sb)return say("Connexion au serveur impossible.",1);const c=creds();if(!c)return;const{error}=await sb.auth.signInWithPassword(c);
- if(error)return say(/confirm/i.test(error.message)?"Confirmez d'abord votre e-mail (lien reçu par e-mail).":"E-mail ou mot de passe incorrect.",1);say("");who()};
+$("login").onclick=async()=>{if(!sb)return say("Connexion au serveur impossible. Rechargez la page.",1);const c=creds();if(!c)return;
+ const b=$("login");b.disabled=true;say("Connexion en cours…");
+ try{/* never let the click fail silently: time out and show the real error */
+  const{data,error}=await Promise.race([sb.auth.signInWithPassword(c),new Promise((_,rj)=>setTimeout(()=>rj(new Error("Le serveur ne répond pas. Vérifiez la connexion et réessayez.")),15000))]);
+  if(error)return say(/confirm/i.test(error.message)?"Confirmez d'abord votre e-mail (lien reçu par e-mail).":"E-mail ou mot de passe incorrect.",1);
+  say("");$("pw").value="";render(data.session)}
+ catch(e){say("Erreur : "+(e&&e.message||e),1)}
+ finally{b.disabled=false}};
 $("signup").onclick=async()=>{if(!sb)return say("Connexion au serveur impossible.",1);const c=creds();if(!c)return;const{error}=await sb.auth.signUp({...c,options:{emailRedirectTo:location.origin+location.pathname}});
  say(error?"Erreur : "+error.message:"Compte créé. Ouvrez le lien reçu par e-mail, puis connectez-vous.",!!error)};
 $("forgot").onclick=async e=>{e.preventDefault();if(!sb)return say("Connexion au serveur impossible.",1);const em=$("em").value.trim();
