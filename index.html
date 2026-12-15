@@ -527,7 +527,7 @@ footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:16px}
 <script>
 {
 /* /agent is the agent dashboard: same file, shown without the public site */
-const AGENT=/\/agent\/?$/.test(location.pathname);
+const AGENT=/\/agent\/?$/.test(location.pathname)||new URLSearchParams(location.search).get("agent")==="1";
 if(AGENT){document.body.classList.add("agent");document.querySelector('link[rel="manifest"]').href="agent.webmanifest";
  /* name used when adding to the iPhone home screen from this page */
  let at=document.querySelector('meta[name="apple-mobile-web-app-title"]');if(!at){at=document.createElement("meta");at.name="apple-mobile-web-app-title";document.head.appendChild(at)}
@@ -631,7 +631,7 @@ $("login").onclick=async()=>{
   if(error)return lsay(/confirm/i.test(error.message)?"Confirmez d'abord votre e-mail (lien reçu par e-mail).":"E-mail ou mot de passe incorrect.",1);
   if(!data||!data.session)return lsay("Connexion refusée par le serveur : rechargez la page et réessayez.",1);
   $("pw").value="";lsay("Connecté ✓");const L=$("lMsg");L.innerHTML='Connecté ✓ · <a href="/agent" style="color:inherit;text-decoration:underline">Ouvrir le tableau de bord</a>';
-  setTimeout(()=>location.assign("/agent"),600)}
+  setTimeout(()=>{if(AGENT)location.reload();else location.assign("/agent/")},600)}
  catch(err){lsay("Erreur : "+(err&&err.message||err),1)}
  finally{b.disabled=false}};
 $("signup").onclick=async()=>{if(!sb)return say("Connexion au serveur impossible.",1);const c=creds();if(!c)return;const{error}=await sb.auth.signUp({...c,options:{emailRedirectTo:location.origin+location.pathname}});
@@ -719,7 +719,7 @@ if(AGENT&&isIOS&&!standalone)imsg("Pour installer sur iPhone : touchez le bouton
 function imsg(t){["iMsg","lMsg"].forEach(id=>{const el=$(id);if(el)el.textContent=t})}
 function agentInstall(){
  if(standalone)return imsg("L'espace agent est déjà installé sur ce téléphone.");
- if(!AGENT)return location.assign("/agent");
+ if(!AGENT)return location.assign("/agent/");
  if(deferred)return doInstall();
  if(isIOS)return $("ios").hidden=false;
  imsg("Dans le menu du navigateur (⋮), choisissez « Installer l'application » ou « Installer Agents CX ».");
