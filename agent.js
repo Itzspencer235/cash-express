@@ -73,6 +73,17 @@ document.head.insertAdjacentHTML("beforeend", `<style>
 .srow{display:flex;gap:8px;align-items:center;flex-wrap:wrap;padding:10px 0;border-bottom:1px solid var(--line)}
 .srow b{flex:1;min-width:180px}.srow small{color:var(--mute)}
 .adm .mini{margin:0;min-height:38px;padding:0 12px;font-size:14px}
+#aIn a{color:var(--ink);font-weight:600}
+/* phones: tabs wrap instead of cutting off, transfer rows stack, cards use the screen width */
+@media(max-width:600px){
+  .adm{padding:16px;margin:0 4px;border-radius:14px}
+  .adm.wide{max-width:none}
+  #admin .tabs{flex-wrap:wrap;overflow:visible;margin:12px 0 16px}
+  #admin .tabs button{min-height:40px;padding:0 12px;font-size:14px}
+  .row{grid-template-columns:minmax(0,1fr) auto}
+  .row>span:nth-child(2){grid-column:1/-1;grid-row:2;min-width:0;overflow-wrap:anywhere}
+  .row small{white-space:normal}
+}
 </style>`);
 
 /* ---------- tabs ---------- */
