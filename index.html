@@ -621,7 +621,10 @@ $("login").onclick=async()=>{
  try{/* never fail silently: time out and show the real error */
   const{data,error}=await Promise.race([sb.auth.signInWithPassword({email:e,password:p}),new Promise((_,rj)=>setTimeout(()=>rj(new Error("Le serveur ne répond pas. Vérifiez la connexion et réessayez.")),15000))]);
   if(error)return lsay(/confirm/i.test(error.message)?"Confirmez d'abord votre e-mail (lien reçu par e-mail).":"E-mail ou mot de passe incorrect.",1);
-  lsay("");$("pw").value="";render(data.session)}
+  if(!data||!data.session)return lsay("Connexion refusée par le serveur : rechargez la page et réessayez.",1);
+  $("pw").value="";render(data.session);
+  if($("aIn").hidden)return lsay("Connecté, mais l'espace agent ne s'affiche pas : rechargez la page.",1);
+  lsay("Connecté ✓")}
  catch(err){lsay("Erreur : "+(err&&err.message||err),1)}
  finally{b.disabled=false}};
 $("signup").onclick=async()=>{if(!sb)return say("Connexion au serveur impossible.",1);const c=creds();if(!c)return;const{error}=await sb.auth.signUp({...c,options:{emailRedirectTo:location.origin+location.pathname}});
