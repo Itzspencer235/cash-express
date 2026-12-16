@@ -214,13 +214,14 @@ function tab(p) {
 $("tabs").addEventListener("click", e => { const b = e.target.closest("button[data-p]"); if (b) tab(b.dataset.p); });
 
 /* ---------- new transfer ---------- */
-let dir = "TR";
+let dir = "TR", feeIn = false;
 function buildNew() {
   $("p-new").innerHTML = `
   <h3>Nouveau transfert</h3><p class="sub">Enregistrez l'argent déposé par le client. Un code de retrait est créé.</p>
   <div class="seg" id="nDir"><button data-d="TR" aria-pressed="true">Tchad → Rwanda</button><button data-d="RT" aria-pressed="false">Rwanda → Tchad</button></div>
+  <div class="seg" id="nFee" style="margin-top:10px"><button data-f="0" aria-pressed="true">Frais en plus</button><button data-f="1" aria-pressed="false">Frais inclus</button></div>
   <div class="fg">
-   <div class="full"><label for="nAmt">Montant déposé (<span id="nCur">FCFA</span>)</label><input id="nAmt" inputmode="numeric" autocomplete="off"></div>
+   <div class="full"><label for="nAmt"><span id="nLbl">Montant à envoyer</span> (<span id="nCur">FCFA</span>)</label><input id="nAmt" inputmode="numeric" autocomplete="off"></div>
    <div><label for="nSp">Téléphone de l'expéditeur *</label><input id="nSp" type="tel" inputmode="tel"></div>
    <div><label for="nSn">Nom de l'expéditeur</label><input id="nSn" autocomplete="off"></div>
    <div><label for="nRp">Téléphone du bénéficiaire *</label><input id="nRp" type="tel" inputmode="tel"></div>
@@ -232,23 +233,41 @@ function buildNew() {
   <div id="nDone"></div>`;
   $("nDir").onclick = e => { const b = e.target.closest("button"); if (!b) return; dir = b.dataset.d;
     $("nDir").querySelectorAll("button").forEach(x => x.setAttribute("aria-pressed", x === b)); preview(); };
+  $("nFee").onclick = e => { const b = e.target.closest("button"); if (!b) return; feeIn = b.dataset.f === "1";
+    $("nFee").querySelectorAll("button").forEach(x => x.setAttribute("aria-pressed", x === b)); preview(); };
   $("nAmt").oninput = () => { const v = CX.parse($("nAmt").value); $("nAmt").value = v ? nf(v) : ""; preview(); };
   $("nGo").onclick = createTransfer;
   preview();
 }
 function feeFor(fcfa) { const f = CX.FEES.find(([a, b]) => fcfa >= a && (fcfa < b || (b === 1e6 && fcfa <= b))); return f ? f[2] : null; }
 function calcNew() {
-  const R = CX.R, a = CX.parse($("nAmt").value), tr = dir === "TR", rate = tr ? R.r1 : R.r2;
-  const fx = tr ? a : a * rate, f = feeFor(fx);
-  return { a, rate, cur: tr ? "FCFA" : "RWF", oc: tr ? "RWF" : "FCFA", fee: f == null ? null : Math.round(tr ? f : f / rate), get: Math.round(a * rate) };
+  const R = CX.R, T = CX.parse($("nAmt").value), tr = dir === "TR", rate = tr ? R.r1 : R.r2, cur = tr ? "FCFA" : "RWF";
+  const base = { rate, cur, oc: tr ? "RWF" : "FCFA", total: T };
+  if (!feeIn) {
+    const fx = tr ? T : T * rate, f = feeFor(fx);
+    return { ...base, a: T, fee: f == null ? null : Math.round(tr ? f : f / rate), get: Math.round(T * rate) };
+  }
+  /* fee included: the typed total already contains the fee, so find the amount that is converted */
+  let a = 0, fee = null;
+  if (T) for (let j = CX.FEES.length - 1; j >= 0; j--) {
+    const fj = CX.FEES[j][2], fc = Math.round(tr ? fj : fj / rate), net = T - fc;
+    if (net > 0 && feeFor(tr ? net : net * rate) === fj) { a = net; fee = fc; break; }
+  }
+  /* between two fee brackets no amount adds up exactly: take the bracket of the total and keep the real fee of the converted amount */
+  if (T && fee == null) { const f0 = feeFor(tr ? T : T * rate);
+    if (f0 != null) { const n = T - Math.round(tr ? f0 : f0 / rate), f1 = feeFor(tr ? n : n * rate); if (n > 0 && f1 != null) { a = n; fee = Math.round(tr ? f1 : f1 / rate); } } }
+  return { ...base, a, fee, get: Math.round(a * rate) };
 }
 function preview() {
   const c = calcNew(); $("nCur").textContent = c.cur;
+  $("nLbl").textContent = feeIn ? "Total encaissé, frais inclus" : "Montant à envoyer";
   const rateTxt = dir === "TR" ? `1 FCFA = ${c.rate} RWF` : `1 RWF = ${c.rate} FCFA`;
-  $("nSum").innerHTML = !c.a ? `<div><span>Taux du jour</span><span class="num">${rateTxt}</span></div>`
-    : c.fee == null ? `<div><span>Hors grille (25 000 – 1 000 000 FCFA)</span><span></span></div>`
+  $("nSum").innerHTML = !c.total ? `<div><span>Taux du jour</span><span class="num">${rateTxt}</span></div>`
+    : c.fee == null ? `<div><span>${feeIn ? "Montant impossible avec frais inclus (hors grille 25 000 – 1 000 000 FCFA)" : "Hors grille (25 000 – 1 000 000 FCFA)"}</span><span></span></div>`
     : `<div><span>Taux</span><span class="num">${rateTxt}</span></div><div><span>Frais</span><span class="num">${nf(c.fee)} ${c.cur}</span></div>
-       <div><span>Le bénéficiaire reçoit</span><span class="num">${nf(c.get)} ${c.oc}</span></div><div><span>Total à encaisser</span><span class="num">${nf(c.a + c.fee)} ${c.cur}</span></div>`;
+       ${feeIn ? `<div><span>Montant converti</span><span class="num">${nf(c.a)} ${c.cur}</span></div>` : ""}
+       <div><span>Le bénéficiaire reçoit</span><span class="num">${nf(c.get)} ${c.oc}</span></div><div><span>Total à encaisser</span><span class="num">${nf(c.a + c.fee)} ${c.cur}</span></div>
+       ${feeIn && c.a + c.fee !== c.total ? `<div><span>Total ajusté (le montant saisi tombe entre deux tranches de frais)</span><span></span></div>` : ""}`;
 }
 async function createTransfer() {
   const c = calcNew(), m = $("nMsg");
