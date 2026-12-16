@@ -59,6 +59,10 @@ document.head.insertAdjacentHTML("beforeend", `<style>
 .acts .w{background:#22b455;color:#fff}.acts .o{border:1.5px solid var(--line);color:var(--ink);background:none}
 .card2{border:1px solid var(--line);border-radius:14px;padding:16px;margin-top:14px}
 .kv{display:grid;grid-template-columns:auto 1fr;gap:6px 14px;font-size:15px}.kv dt{color:var(--mute)}.kv dd{margin:0;text-align:end;font-weight:600;overflow-wrap:anywhere}
+.tgl{position:relative;display:inline-block;width:50px;height:30px;flex:none}.tgl input{opacity:0;position:absolute;inset:0;width:100%;height:100%;margin:0;cursor:pointer;z-index:1}
+.tgl span{position:absolute;inset:0;background:#cfd5ea;border-radius:99px;transition:background .2s}.tgl span:after{content:"";position:absolute;top:3px;left:3px;width:24px;height:24px;background:#fff;border-radius:50%;box-shadow:0 1px 4px #0004;transition:transform .2s}
+.tgl input:checked+span{background:#16a34a}.tgl input:checked+span:after{transform:translateX(20px)}
+#tabs button.has{position:relative}#tabs button.has:after{z-index:1;content:"";position:absolute;top:6px;right:calc(50% - 22px);width:9px;height:9px;border-radius:50%;background:#e11d48;border:2px solid #fff}
 .pill{display:inline-block;padding:3px 10px;border-radius:99px;font-size:12.5px;font-weight:700;white-space:nowrap}
 .st-ok{background:#22b4551f;color:#178a41}.st-paid{background:var(--soft);color:var(--mute)}.st-can{background:#e5484d1f;color:#c0353a}
 #admin .chk{display:flex;gap:12px;align-items:flex-start;margin:16px 0 0;font-weight:600;color:var(--ink);font-size:15px}#admin .chk input{width:24px;height:24px;flex:none;margin:1px 0 0;padding:0;accent-color:#22b455}
@@ -114,9 +118,10 @@ body.agent #admin .tabs button[aria-selected=true]{background:#0b16380f;color:va
 body.agent #admin .tabs button[aria-selected=true] svg{color:var(--mar2)}
 @media(min-width:480px){body.agent #aOut{margin-inline:auto}}
 @media(min-width:761px){
+ #tabs button.has:after{top:8px;right:8px}
  body.agent #aIn,.ah{padding-inline:max(24px,calc((100vw - 980px)/2))}
  body.agent #tabs{position:static;display:inline-flex;margin:18px 0 0;padding:5px;border:1px solid var(--line);border-radius:14px;box-shadow:none}
- body.agent #admin .tabs button{flex-direction:row;gap:8px;min-height:42px;padding:0 16px;font-size:14px}
+ body.agent #admin .tabs button{flex:none;flex-direction:row;gap:8px;min-height:42px;padding:0 16px;font-size:14px}
  body.agent .band#admin{padding-bottom:48px}
 }
 /* KPI cards */
@@ -128,8 +133,9 @@ body.agent #admin .tabs button[aria-selected=true] svg{color:var(--mar2)}
 .tile.cash b{color:#fff}.tile.cash span{color:#aab3d6}
 .tiles{gap:12px}
 /* controls */
-.adm input,.adm select{border-radius:12px;border:1.5px solid #dfe4f1;background:#f7f8fc}
-.adm input:focus,.adm select:focus{outline:none;border-color:var(--navy);background:#fff;box-shadow:0 0 0 4px #0b163820}
+.adm input,.adm select,.adm textarea{border-radius:12px;border:1.5px solid #dfe4f1;background:#f7f8fc}
+.adm textarea{width:100%;box-sizing:border-box;padding:12px 14px;font:inherit;resize:vertical;min-height:90px}
+.adm input:focus,.adm select:focus,.adm textarea:focus{outline:none;border-color:var(--navy);background:#fff;box-shadow:0 0 0 4px #0b163820}
 .adm button{border-radius:12px;font-weight:700;box-shadow:0 10px 20px -14px #0b1638;transition:filter .2s,transform .1s}
 .adm button:not(.sec):not(.mini):not([data-p]){background:linear-gradient(135deg,#0b1638,#1a2d63)}
 body.agent #admin .tabs button{box-shadow:none}
@@ -202,6 +208,7 @@ function tab(p) {
   document.querySelectorAll("#aIn .pane").forEach(el => el.hidden = el.id !== "p-" + p);
   if (p === "dash") loadDash();
   if (p === "staff") loadStaff();
+  if (p === "tem") loadTem();
 }
 $("tabs").addEventListener("click", e => { const b = e.target.closest("button[data-p]"); if (b) tab(b.dataset.p); });
 
@@ -422,6 +429,63 @@ document.addEventListener("click", async e => { const b = e.target.closest("#sLi
   const { error } = await CX.sb.from("staff").update({ active: b.dataset.a === "1" }).eq("email", b.dataset.e);
   if (error) say($("sMsg"), errMsg(error), 1); loadStaff(); });
 
+
+/* ---------- avis / testimonials (owner + agent) ---------- */
+const TST = { published: ["Publié", "st-ok"], pending: ["En attente", "st-paid"], hidden: ["Masqué", "st-can"] };
+function buildTem() {
+  $("p-tem").innerHTML = `
+  <h3>Avis clients</h3><p class="sub">Les avis envoyés sur le site apparaissent tout de suite, sauf si vous activez la validation.</p>
+  <div class="srow"><b>Validation avant publication<small style="display:block;font-weight:400">Si activé, les nouveaux avis attendent votre accord.</small></b>
+   <label class="tgl"><input type="checkbox" id="tMod"><span></span></label></div>
+  <p class="msg" id="tSet"></p>
+  <h4 style="margin:18px 0 6px">Ajouter un avis</h4>
+  <div class="fg"><div><label for="tN">Nom du client</label><input id="tN" maxlength="60"></div>
+   <div><label for="tC">Pays</label><select id="tC"><option value="TD">Tchad</option><option value="RW">Rwanda</option><option value="other">Autre</option></select></div>
+   <div><label for="tR">Note</label><select id="tR"><option>5</option><option>4</option><option>3</option><option>2</option><option>1</option></select></div></div>
+  <label for="tM">Message</label><textarea id="tM" rows="3" maxlength="400"></textarea>
+  <button id="tGo" style="margin-top:8px">Ajouter</button><p class="msg" id="tMsg"></p>
+  <h4 style="margin:18px 0 6px">Tous les avis <span id="tCnt"></span></h4><div id="tList"></div>`;
+  $("tMod").onchange = async () => {
+    const { error } = await CX.sb.from("site_settings").update({ moderate_testimonials: $("tMod").checked }).eq("id", 1);
+    if (error) { $("tMod").checked = !$("tMod").checked; return say($("tSet"), errMsg(error), 1); }
+    say($("tSet"), $("tMod").checked ? "Validation activée ✓" : "Publication immédiate ✓");
+  };
+  $("tGo").onclick = async () => {
+    const n = $("tN").value.trim(), m = $("tM").value.trim();
+    if (n.length < 2) return say($("tMsg"), "Nom trop court.", 1);
+    if (m.length < 10) return say($("tMsg"), "Message trop court (10 caractères minimum).", 1);
+    const { error } = await CX.sb.from("testimonials").insert({ name: n, country: $("tC").value, rating: +$("tR").value, message: m, status: "published", by_staff: me });
+    if (error) return say($("tMsg"), errMsg(error), 1);
+    $("tN").value = $("tM").value = ""; say($("tMsg"), "Avis ajouté ✓"); loadTem();
+  };
+}
+async function loadTem() {
+  const [s, t] = await Promise.all([CX.sb.from("site_settings").select("moderate_testimonials").eq("id", 1).maybeSingle(),
+    CX.sb.from("testimonials").select("*").order("created_at", { ascending: false }).limit(200)]);
+  if (s.data) $("tMod").checked = !!s.data.moderate_testimonials;
+  if (t.error) { $("tList").innerHTML = `<p class="msg err">${esc(errMsg(t.error))}</p>`; return; }
+  const pend = t.data.filter(x => x.status === "pending").length;
+  $("tCnt").textContent = `(${t.data.length}${pend ? " · " + pend + " en attente" : ""})`;
+  const b = document.querySelector('#tabs [data-p="tem"]'); b.classList.toggle("has", pend > 0);
+  $("tList").innerHTML = t.data.length ? t.data.map(x => {
+    const st = TST[x.status] || TST.hidden, d = new Date(x.created_at).toLocaleDateString("fr-FR");
+    return `<div class="srow" style="align-items:flex-start;flex-wrap:wrap"><b style="flex:1 1 200px">${esc(x.name)} · <span style="color:#f5b800">${"★".repeat(x.rating)}</span>
+      <small style="display:block;font-weight:400;white-space:normal">${esc(x.message)}</small>
+      <small style="display:block;font-weight:400">${d}${x.by_staff ? " · ajouté par " + esc(x.by_staff) : ""}</small></b>
+      <span class="pill ${st[1]}">${st[0]}</span>
+      <span style="display:flex;gap:6px;flex-wrap:wrap">
+       ${x.status === "published" ? `<button class="sec mini" data-i="${x.id}" data-s="hidden">Masquer</button>` : `<button class="mini" data-i="${x.id}" data-s="published">${x.status === "pending" ? "Approuver" : "Publier"}</button>`}
+       <button class="sec mini" data-i="${x.id}" data-del="1">Supprimer</button></span></div>`;
+  }).join("") : `<p class="sub">Aucun avis pour le moment.</p>`;
+}
+document.addEventListener("click", async e => {
+  const b = e.target.closest("#tList button[data-i]"); if (!b) return;
+  if (b.dataset.del) { if (!confirm("Supprimer cet avis définitivement ?")) return;
+    const { error } = await CX.sb.from("testimonials").delete().eq("id", b.dataset.i); if (error) say($("tMsg"), errMsg(error), 1);
+  } else { const { error } = await CX.sb.from("testimonials").update({ status: b.dataset.s }).eq("id", b.dataset.i); if (error) say($("tMsg"), errMsg(error), 1); }
+  loadTem();
+});
+
 /* ---------- start when an agent logs in ---------- */
 async function start(u) {
   const box = document.querySelector("#admin .adm");
@@ -431,7 +495,7 @@ async function start(u) {
   const { data } = await CX.sb.from("staff").select("role,active,name").eq("email", me).maybeSingle();
   role = data && data.active ? data.role : null;
   document.querySelector('#tabs [data-p="staff"]').hidden = role !== "owner";
-  if (!built) { buildNew(); buildPay(); buildDash(); buildStaff(); built = true; } else if (role !== builtRole) buildDash();
+  if (!built) { buildNew(); buildPay(); buildDash(); buildStaff(); buildTem(); built = true; } else if (role !== builtRole) buildDash();
   builtRole = role;
   /* open on the dashboard once per login, after the screens exist, and always (re)load its figures */
   if (!homed) { homed = true; tab("dash"); } else if (!$("p-dash").hidden) loadDash();
@@ -446,7 +510,7 @@ async function start(u) {
   const h = document.createElement("div"); h.className = "ah";
   h.innerHTML = `<span class="lg"><svg viewBox="0 0 24 24" fill="none" stroke="#0b1638" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M7 4v16M3 16l4 4 4-4M17 20V4M13 8l4-4 4 4"/></svg></span><div><b>Cash Express</b><small>Espace agent</small></div><div class="me"><span id="ahWho"></span><a href="#admin" id="ahOut">Quitter</a></div>`;
   adm.parentNode.insertBefore(h, adm);
-  const I = { new: "M12 5v14M5 12h14", pay: "M20 6 9 17l-5-5", dash: "M4 20V10M10 20V4M16 20v-8M22 20H2", rate: "M3 17l6-6 4 4 8-8M15 7h6v6", staff: "M16 11a4 4 0 1 0-8 0M4 20a8 8 0 0 1 16 0" };
+  const I = { new: "M12 5v14M5 12h14", pay: "M20 6 9 17l-5-5", dash: "M4 20V10M10 20V4M16 20v-8M22 20H2", rate: "M3 17l6-6 4 4 8-8M15 7h6v6", tem: "M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z", staff: "M16 11a4 4 0 1 0-8 0M4 20a8 8 0 0 1 16 0" };
   document.querySelectorAll("#tabs button[data-p]").forEach(b => { const d = I[b.dataset.p]; if (d) b.insertAdjacentHTML("afterbegin", `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="${d}"/></svg>`); });
   $("ahOut").onclick = e => { e.preventDefault(); $("logout").click(); };
   document.addEventListener("cx-auth", e => { const u = e.detail; h.querySelector(".me").style.display = u ? "flex" : "none"; $("ahWho").textContent = u ? u.email : ""; });
