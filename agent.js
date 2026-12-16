@@ -143,10 +143,32 @@ body.agent #admin .tabs button{box-shadow:none}
 .row{padding:14px;transition:background .15s}.row:hover{background:#f6f8fd}
 .row .c{color:var(--navy);font:800 15px Manrope,sans-serif}
 .pill{font-size:12px;padding:4px 11px}
+.hero2{position:relative;overflow:hidden;margin-top:16px;padding:18px;border-radius:20px;color:#fff;background:linear-gradient(135deg,#0b1638 0%,#1a2d63 60%,#6e1a3a 130%);box-shadow:0 24px 40px -26px #0b1638}
+.hero2::after{content:"";position:absolute;right:-30px;top:-40px;width:150px;height:150px;border-radius:50%;background:radial-gradient(#f2b70540,#0000 70%)}
+.hero2 small{display:block;color:#aab3d6;font-size:13px}.hero2 strong{display:block;font:700 15px Manrope,sans-serif;margin-top:2px}
+.hero2 .rt{margin-top:14px;display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}.hero2 .rt b{font:800 30px/1 Manrope,sans-serif;color:#f2c14a}.hero2 .rt span{color:#c9cfee;font-size:13px}.hero2 .rt span:last-child{flex-basis:100%}
+#aIn .hero2 a{display:inline-block;margin-top:14px;color:#fff;font-weight:700;font-size:14px;text-decoration:none;border-bottom:2px solid var(--gold);padding-bottom:2px}
+.qa{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
+.qa button{margin:0!important;min-height:50px;display:flex;align-items:center;justify-content:center;gap:6px;padding:0 8px;font-size:14px;white-space:nowrap}
+.qa svg{width:20px;height:20px;flex:none}
+.tile{display:block}
+.tile i{display:grid;place-items:center;width:34px;height:34px;border-radius:10px;margin-bottom:10px}.tile i svg{width:18px;height:18px}
+.k-navy i{background:#0b16380f;color:#0b1638}.k-green i{background:#22b4551f;color:#178a41}.k-gold i{background:#f2b70530;color:#a87500}.k-mar i{background:#b3264f1f;color:#8c1d40}
+.tile small{font-size:11px;font-weight:700;color:var(--mute)}.tile.cash small{color:#f2c14a}
+.tile.cash em{position:absolute;right:12px;top:12px;font:800 11px Manrope,sans-serif;letter-spacing:.08em;background:#ffffff1c;color:#f2c14a;border-radius:8px;padding:3px 8px;font-style:normal}
+.tile.cash b{font-size:21px;margin:6px 0 2px}
+.tile.cash>span:first-of-type{display:block;padding-right:34px;font-size:12.5px}
+.av{display:grid;place-items:center;width:44px;height:44px;border-radius:14px;font:800 10px Manrope,sans-serif;letter-spacing:.02em;text-align:center;line-height:1.1}
+.av.td{background:#f2b70526;color:#8a6200}.av.rw{background:#1a2d631f;color:#1a2d63}
+.row{grid-template-columns:auto minmax(0,1fr) auto!important;gap:12px!important;align-items:center}
+.row>span:nth-child(2){grid-column:auto!important;grid-row:auto!important}
+.row .c{display:block;margin-bottom:2px}
+.row .num{display:block;font-weight:600;font-size:14px}
+
 </style>`);
 
 /* ---------- tabs ---------- */
-let homed = false;
+let homed = false, builtRole = null;
 function tab(p) {
   document.querySelectorAll("#tabs button").forEach(b => b.setAttribute("aria-selected", b.dataset.p === p));
   document.querySelectorAll("#aIn .pane").forEach(el => el.hidden = el.id !== "p-" + p);
@@ -290,6 +312,8 @@ function showPay(t) {
 /* ---------- dashboard ---------- */
 function buildDash() {
   $("p-dash").innerHTML = `
+  <div class="hero2" id="dHero"></div>
+  <div class="qa"><button data-go="new" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>Nouveau transfert</button><button data-go="pay" type="button" class="sec"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>Payer un retrait</button></div>
   <h3>Aujourd'hui</h3>
   <div class="tiles" id="dTiles"></div>
   <h3 style="margin-top:18px">Caisse</h3>
@@ -299,6 +323,7 @@ function buildDash() {
   <div class="fg"><input id="dQ" placeholder="Chercher : code, téléphone ou nom" autocomplete="off">
    <select id="dSt" aria-label="Statut"><option value="">Tous les statuts</option><option value="available">À payer (en attente)</option><option value="paid">Payés</option><option value="cancelled">Annulés</option></select></div>
   <div class="list" id="dList"></div>`;
+  $("p-dash").querySelectorAll("[data-go]").forEach(b => b.onclick = () => tab(b.dataset.go));
   let tq; $("dQ").oninput = () => { clearTimeout(tq); tq = setTimeout(loadList, 300); };
   $("dSt").onchange = loadList;
   if (role === "owner") {
@@ -317,12 +342,16 @@ function buildDash() {
 async function loadDash() {
   const { data: d, error } = await CX.sb.rpc("dashboard");
   if (error) { $("dTiles").innerHTML = `<p class="msg err">${esc(errMsg(error))}</p>`; return; }
-  const T = (l, v) => `<div class="tile"><span>${l}</span><b class="num">${v}</b></div>`;
-  $("dTiles").innerHTML = T("Transferts", nf(d.today_count)) + T("Payés", nf(d.today_paid)) +
-    T("Envoyé", `${nf(d.today_sent_fcfa)} FCFA<br>${nf(d.today_sent_rwf)} RWF`) + T("Frais gagnés", `${nf(d.today_fees_fcfa)} FCFA<br>${nf(d.today_fees_rwf)} RWF`);
-  const C = (l, v, s) => `<div class="tile cash"><span>${l}</span><b class="num">${v}</b><span>${s}</span></div>`;
-  $("dCash").innerHTML = C("Caisse Tchad", nf(d.cash_td) + " FCFA", "argent qui devrait être au Tchad") + C("Caisse Rwanda", nf(d.cash_rw) + " RWF", "argent qui devrait être au Rwanda") +
-    C("À payer au Rwanda", nf(d.to_pay_rw) + " RWF", "transferts pas encore retirés") + C("À payer au Tchad", nf(d.to_pay_td) + " FCFA", "transferts pas encore retirés");
+  const ic = p => `<i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="${p}"/></svg></i>`;
+  const T = (l, v, p, c) => `<div class="tile k-${c}">${ic(p)}<span>${l}</span><b class="num">${v}</b></div>`;
+  $("dTiles").innerHTML = T("Transferts", nf(d.today_count), "M7 4v16M3 16l4 4 4-4M17 20V4M13 8l4-4 4 4", "navy") + T("Retirés", nf(d.today_paid), "M20 6 9 17l-5-5", "green") +
+    T("Envoyé", `${nf(d.today_sent_fcfa)} <small>FCFA</small><br>${nf(d.today_sent_rwf)} <small>RWF</small>`, "M3 17l6-6 4 4 8-8M15 7h6v6", "gold") + T("Frais gagnés", `${nf(d.today_fees_fcfa)} <small>FCFA</small><br>${nf(d.today_fees_rwf)} <small>RWF</small>`, "M12 2v20M17 6H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6", "mar");
+  const C = (l, v, u, s, f) => `<div class="tile cash"><em>${f}</em><span>${l}</span><b class="num">${v} <small>${u}</small></b><span>${s}</span></div>`;
+  $("dCash").innerHTML = C("Caisse Tchad", nf(d.cash_td), "FCFA", "à avoir au Tchad", "TD") + C("Caisse Rwanda", nf(d.cash_rw), "RWF", "à avoir au Rwanda", "RW") +
+    C("À payer au Rwanda", nf(d.to_pay_rw), "RWF", "pas encore retiré", "RW") + C("À payer au Tchad", nf(d.to_pay_td), "FCFA", "pas encore retiré", "TD");
+  const R = CX.R || {}, nm = (me || "").split("@")[0], hr = new Date().getHours();
+  $("dHero").innerHTML = `<div><small>${hr < 18 ? "Bonjour" : "Bonsoir"}, ${esc(nm)}</small><strong>Taux affiché aux clients</strong></div><div class="rt"><span>1 FCFA</span><b class="num">${R.r1 != null ? R.r1 : "…"} RWF</b><span>1 RWF = ${R.r2 != null ? R.r2 : "…"} FCFA</span></div><a href="#" id="dHeroGo">Modifier le taux →</a>`;
+  $("dHeroGo").onclick = e => { e.preventDefault(); tab("rate"); };
   loadList();
 }
 async function loadList() {
@@ -334,8 +363,8 @@ async function loadList() {
   const { data, error } = await req;
   if (error) { $("dList").innerHTML = `<p class="msg err" style="padding:10px">${esc(errMsg(error))}</p>`; return; }
   $("dList").innerHTML = (data || []).length ? (data || []).map(t => `<div class="row" data-c="${esc(t.code)}">
-    <span class="c">${esc(t.code)}</span>
-    <span><span class="num">${nf(t.amount_sent)} ${esc(t.currency_sent)} → ${nf(t.amount_receive)} ${esc(t.currency_receive)}</span><small>${esc(when(t.created_at))} · ${esc(t.recipient_name || fmtPhone(t.recipient_phone))}</small></span>
+    <span class="av ${t.direction === "TR" ? "td" : "rw"}">${t.direction === "TR" ? "TD→RW" : "RW→TD"}</span>
+    <span><b class="c">${esc(t.code)}</b><span class="num">${nf(t.amount_sent)} ${esc(t.currency_sent)} → ${nf(t.amount_receive)} ${esc(t.currency_receive)}</span><small>${esc(when(t.created_at))} · ${esc(t.recipient_name || fmtPhone(t.recipient_phone))}</small></span>
     ${pill(t.status)}</div>`).join("") : `<p style="padding:12px;color:var(--mute);margin:0">Aucun transfert${q ? " trouvé" : " pour l'instant"}.</p>`;
 }
 document.addEventListener("click", e => { const r = e.target.closest("#dList .row"); if (r) { tab("pay"); findCode(r.dataset.c); } });
@@ -373,11 +402,13 @@ async function start(u) {
   if (!u) { box.classList.remove("wide"); me = role = null; homed = false; return; }
   me = (u.email || "").toLowerCase(); box.classList.add("wide");
   /* first login of a session: open on the dashboard (later refreshes keep the agent's tab) */
-  if (!homed) { homed = true; setTimeout(() => tab("dash"), 0); }
   const { data } = await CX.sb.from("staff").select("role,active,name").eq("email", me).maybeSingle();
   role = data && data.active ? data.role : null;
   document.querySelector('#tabs [data-p="staff"]').hidden = role !== "owner";
-  if (!built) { buildNew(); buildPay(); buildDash(); buildStaff(); built = true; } else buildDash();
+  if (!built) { buildNew(); buildPay(); buildDash(); buildStaff(); built = true; } else if (role !== builtRole) buildDash();
+  builtRole = role;
+  /* open on the dashboard once per login, after the screens exist, and always (re)load its figures */
+  if (!homed) { homed = true; tab("dash"); } else if (!$("p-dash").hidden) loadDash();
   if (!role) { $("p-new").insertAdjacentHTML("afterbegin", `<p class="msg err">${ERR.not_staff}</p>`); return; }
   if (!rt) rt = CX.sb.channel("transfers").on("postgres_changes", { event: "*", schema: "public", table: "transfers" }, () => {
     if (!$("p-dash").hidden) loadDash(); }).subscribe();
