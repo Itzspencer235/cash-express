@@ -170,6 +170,7 @@ body.agent #admin .tabs button{box-shadow:none}
 .row>span:nth-child(2){grid-column:auto!important;grid-row:auto!important}
 .row .c{display:block;margin-bottom:2px}
 .row .num{display:block;font-weight:600;font-size:14px}
+@media(max-width:560px){.row{position:relative;grid-template-columns:auto minmax(0,1fr)!important}.row .pill{position:absolute;top:10px;right:12px}.row .c{padding-right:96px;margin-bottom:8px}.row .num{white-space:normal}}
 /* ---- shared screen polish: titles, forms, summary, buttons ---- */
 body.agent .pane>h3:first-child{font:800 22px/1.2 Manrope,sans-serif;text-transform:none;letter-spacing:-.01em;color:var(--navy);margin:2px 0 4px}
 body.agent #p-dash>h3:first-child{font-size:12px;text-transform:uppercase}
