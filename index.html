@@ -85,13 +85,25 @@ img{display:block;max-width:100%}
 .lang button{background:none;border:0;color:#c9cfee;padding:7px 13px;min-height:38px;font-weight:600;font-size:13px}
 .lang button[aria-pressed=true]{background:var(--gold);color:var(--navy)}
 @media(max-width:760px){.nl a{display:none}}
+.nav .bg{display:none;width:42px;height:42px;border:1px solid #ffffff2a;border-radius:12px;background:transparent!important;color:#fff!important;box-shadow:none;padding:0;align-items:center;justify-content:center;flex:none;cursor:pointer}
+.bg span,.bg span:before,.bg span:after{display:block;width:18px;height:2px;background:currentColor;border-radius:2px;transition:transform .25s,opacity .2s;position:relative;content:""}
+.bg span:before{position:absolute;top:-6px;left:0}.bg span:after{position:absolute;top:6px;left:0}
+.bg[aria-expanded=true] span{background:transparent}.bg[aria-expanded=true] span:before{transform:translateY(6px) rotate(45deg)}.bg[aria-expanded=true] span:after{transform:translateY(-6px) rotate(-45deg)}
+.mnu{position:absolute;left:0;right:0;top:100%;background:var(--navy);border-bottom:1px solid #ffffff1f;box-shadow:0 24px 40px -20px #000a;padding:8px max(5vw,16px) 16px;display:none;flex-direction:column;max-height:calc(100vh - 70px);overflow:auto}
+.mnu.on{display:flex}
+.mnu a{color:#e8ecff;text-decoration:none;font-weight:600;font-size:17px;padding:15px 4px;border-bottom:1px solid #ffffff14;min-height:48px;display:flex;align-items:center}
+.mnu a.wa{margin-top:12px;border:0;background:var(--gold);color:var(--navy);justify-content:center;border-radius:14px;font-weight:800}
+@media(max-width:760px){.nav .bg{display:inline-flex}.nav .wrap{gap:10px}.nav .brand .bn small{display:none}}
+@media(min-width:761px){.mnu{display:none!important}}
 </style>
 <div class="prog" id="prog" aria-hidden="true"></div>
 <nav class="nav"><div class="wrap">
  <a class="brand" href="#top"><span class="mark"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h13l-3.5-3.5M20 16H7l3.5 3.5" fill="none" stroke="#0b1638" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span class="bn">Cash Express<small data-t="tag">Rapidité · Sûreté · Fiabilité</small></span></a>
- <div class="nl"><a href="#calc" data-t="n1">Calculateur</a><a href="#suivi" data-t="n4">Suivre</a><a href="#tarifs" data-t="n2">Tarifs</a><a href="#agences" data-t="n3">Agences</a><a href="#faq" data-t="n5">FAQ</a>
-  <div class="lang" role="group" aria-label="Langue"><button id="lfr" aria-pressed="true">FR</button><button id="len" aria-pressed="false">EN</button><button id="lar" aria-pressed="false" lang="ar">ع</button></div></div>
-</div></nav>
+ <div class="nl"><a href="#calc" data-t="n1">Calculateur</a><a href="#suivi" data-t="n4">Suivre</a><a href="#tarifs" data-t="n2">Tarifs</a><a href="#agences" data-t="n3">Agences</a><a href="#avis" data-t="tmE">Témoignages</a><a href="#faq" data-t="n5">FAQ</a>
+  <div class="lang" role="group" aria-label="Langue"><button id="lfr" aria-pressed="true">FR</button><button id="len" aria-pressed="false">EN</button><button id="lar" aria-pressed="false" lang="ar">ع</button></div>
+  <button class="bg" id="bg" type="button" aria-label="Menu" aria-expanded="false" aria-controls="mnu"><span></span></button></div>
+</div>
+<div class="mnu" id="mnu"><a href="#calc" data-t="n1">Calculateur</a><a href="#suivi" data-t="n4">Suivre</a><a href="#tarifs" data-t="n2">Tarifs</a><a href="#agences" data-t="n3">Agences</a><a href="#avis" data-t="tmE">Témoignages</a><a href="#faq" data-t="n5">FAQ</a><a class="wa" href="https://wa.me/250784183616" target="_blank" rel="noopener" data-t="bB">Discuter sur WhatsApp</a></div></nav>
 
 <style>
 .hero{position:relative;background:radial-gradient(1200px 600px at 85% 10%,#1d3279 0%,transparent 60%),radial-gradient(900px 500px at 0% 100%,#3a1640 0%,transparent 60%),var(--navy);color:#fff;overflow:hidden;padding-top:clamp(40px,6vw,88px)}
@@ -676,6 +688,10 @@ $("dTR").onclick=()=>setDir("TR");$("dRT").onclick=()=>setDir("RT");
   catch(err){msg(tt().net,"err")}finally{b.disabled=false}});
  const _sl=setLang;setLang=function(l){_sl(l);$("tmM").placeholder=tt().ph;drawTm()};$("tmM").placeholder=tt().ph;
  loadTm();}
+{const bg=$("bg"),mn=$("mnu");if(bg&&mn){const set=o=>{mn.classList.toggle("on",o);bg.setAttribute("aria-expanded",o)};
+bg.onclick=()=>set(!mn.classList.contains("on"));mn.addEventListener("click",e=>{if(e.target.closest("a"))set(false)});
+document.addEventListener("keydown",e=>{if(e.key==="Escape")set(false)});document.addEventListener("click",e=>{if(!e.target.closest(".nav"))set(false)});
+addEventListener("resize",()=>{if(innerWidth>760)set(false)})}}
 $("lfr").onclick=()=>setLang("fr");$("len").onclick=()=>setLang("en");$("lar").onclick=()=>setLang("ar");
 $("chips").onclick=e=>{const b=e.target.closest("button");if(b){last="send";$("amt").value=nf(+b.dataset.v);calc()}};
 $("amt").addEventListener("input",()=>{last="send";const v=parse($("amt").value);$("amt").value=v?nf(v):"";calc()});
