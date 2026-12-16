@@ -164,6 +164,34 @@ body.agent #admin .tabs button{box-shadow:none}
 .row>span:nth-child(2){grid-column:auto!important;grid-row:auto!important}
 .row .c{display:block;margin-bottom:2px}
 .row .num{display:block;font-weight:600;font-size:14px}
+/* ---- shared screen polish: titles, forms, summary, buttons ---- */
+body.agent .pane>h3:first-child{font:800 22px/1.2 Manrope,sans-serif;text-transform:none;letter-spacing:-.01em;color:var(--navy);margin:2px 0 4px}
+body.agent #p-dash>h3:first-child{font-size:12px;text-transform:uppercase}
+.pane .sub{margin:0 0 16px;color:var(--mute);font-size:14px;line-height:1.45}
+.pane label{display:block;font-size:12.5px;font-weight:700;color:var(--mute);letter-spacing:.02em;margin:0 0 6px}
+.pane .fg{gap:14px}
+.pane input,.pane select{min-height:50px;font-size:16px}
+.pane>button:not(.sec),.pane>.acts button{width:100%;min-height:52px;font-size:16px;margin-top:14px}
+.pane>button.sec{width:100%;min-height:48px;margin-top:10px}
+.adm .seg button:not([aria-pressed=true]){background:transparent!important;color:var(--mute)!important;box-shadow:none!important}
+.adm .seg{margin-bottom:18px}
+.sum{padding:0!important}
+#cur:empty{display:none}
+.adm .seg button{min-height:48px;font-size:14px;white-space:nowrap}
+#nAmt{font:800 26px Manrope,sans-serif;min-height:60px;color:var(--navy)}
+.sum{margin-top:18px;border:1px solid #e3e7f3;border-radius:16px;overflow:hidden;background:#fff}
+.sum>div{display:flex;justify-content:space-between;gap:12px;padding:12px 14px;border-bottom:1px dashed #dfe4f1;font-size:14px}
+.sum>div span:first-child{color:var(--mute)}.sum .num{font-weight:700;color:var(--navy)}
+.sum>div:last-child{border-bottom:0;background:linear-gradient(135deg,#0b1638,#1a2d63);color:#fff;font-size:16px}
+.sum>div:last-child span,.sum>div:last-child .num{color:#fff;font-weight:800}
+#pCode{font:800 26px Manrope,sans-serif!important;text-align:center;min-height:64px;color:var(--navy);border-style:dashed}
+#cur{margin:0 0 14px!important;padding:12px 14px;border-radius:14px;background:#f2b7051c;border-left:4px solid var(--gold);color:var(--navy);font-size:14px}
+#p-rate .r{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+#p-rate .r input{font:800 22px Manrope,sans-serif;min-height:60px;color:var(--navy);text-align:center}
+#p-rate .r label{text-align:center}
+#hint{font-size:13px!important}
+#sList>div,#sList .row{border:1px solid #e3e7f3;border-radius:14px;background:#fff;margin-top:10px}
+
 
 </style>`);
 
@@ -181,7 +209,7 @@ $("tabs").addEventListener("click", e => { const b = e.target.closest("button[da
 let dir = "TR";
 function buildNew() {
   $("p-new").innerHTML = `
-  <h3>Nouveau transfert</h3>
+  <h3>Nouveau transfert</h3><p class="sub">Enregistrez l'argent déposé par le client. Un code de retrait est créé.</p>
   <div class="seg" id="nDir"><button data-d="TR" aria-pressed="true">Tchad → Rwanda</button><button data-d="RT" aria-pressed="false">Rwanda → Tchad</button></div>
   <div class="fg">
    <div class="full"><label for="nAmt">Montant déposé (<span id="nCur">FCFA</span>)</label><input id="nAmt" inputmode="numeric" autocomplete="off"></div>
@@ -255,9 +283,8 @@ function showDone(t) {
 /* ---------- payout ---------- */
 function buildPay() {
   $("p-pay").innerHTML = `
-  <h3>Payer un transfert</h3>
-  <p style="color:var(--mute);margin:0 0 6px">Entrez le code que le bénéficiaire vous montre.</p>
-  <div class="fg"><div class="full"><label for="pCode">Code</label><input id="pCode" autocomplete="off" autocapitalize="characters" placeholder="CX-XXXXX" style="text-transform:uppercase;font-weight:700;letter-spacing:.08em"></div></div>
+  <h3>Payer un transfert</h3><p class="sub">Entrez le code que le bénéficiaire vous montre, puis vérifiez sa pièce d'identité.</p>
+  <div class="fg"><div class="full"><label for="pCode">Code de retrait</label><input id="pCode" autocomplete="off" autocapitalize="characters" placeholder="CX-XXXXX" style="text-transform:uppercase;font-weight:700;letter-spacing:.08em"></div></div>
   <button id="pFind">Chercher</button>
   <p class="msg" id="pMsg"></p>
   <div id="pOut"></div>`;
@@ -372,8 +399,7 @@ document.addEventListener("click", e => { const r = e.target.closest("#dList .ro
 /* ---------- agents (owner) ---------- */
 function buildStaff() {
   $("p-staff").innerHTML = `
-  <h3>Agents</h3>
-  <p style="color:var(--mute);margin:0">Ajoutez l'e-mail de l'agent ici, puis il crée son compte avec cet e-mail sur cette page.</p>
+  <h3>Agents</h3><p class="sub">Ajoutez l'e-mail de l'agent ici, puis il crée son compte avec cet e-mail sur cette page.</p>
   <div class="fg"><div><label for="sE">E-mail</label><input id="sE" type="email" autocapitalize="off"></div>
    <div><label for="sN">Nom</label><input id="sN"></div>
    <div><label for="sR">Rôle</label><select id="sR"><option value="agent">Agent</option><option value="owner">Propriétaire</option></select></div></div>
