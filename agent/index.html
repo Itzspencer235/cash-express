@@ -1,22 +1,895 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="fr">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="robots" content="noindex">
-<title>Agents CX</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="manifest" href="/agent.webmanifest"><meta name="robots" content="noindex">
 <meta name="theme-color" content="#0b1638">
+<link rel="icon" type="image/png" href="/icons/favicon-32.png">
+<link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Agents CX">
-<link rel="manifest" href="../agent.webmanifest">
-<link rel="icon" href="../icons/favicon-32.png" sizes="32x32">
-<link rel="apple-touch-icon" href="../icons/apple-touch-icon.png">
-<style>html,body{margin:0;min-height:100%;background:#0b1638;color:#fff;font-family:system-ui,sans-serif}</style>
-<script>location.replace("../?agent=1");</script>
+<title>Agents CX</title>
+<meta name="claude:search" content="Professional landing page for a money transfer agency between Chad and Rwanda with a live fee calculator. Visitors pick a direction, type an amount and instantly see the agency fee, the bank exchange rate, the total to pay and what the recipient receives, then send it on WhatsApp. Deep navy and gold with illustrated CFA franc and Rwandan franc banknotes that float and animate on scroll, in French with an English switch.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;600;700;800&family=Inter:wght@400;500;600&family=Cairo:wght@500;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a serious, modern remittance brand; calm, exact, reassuring.
+   IDEA: two currencies crossing a border; banknotes from each side drift toward each other.
+   PICTURE: the live calculator card floating over stacked FCFA and RWF banknotes.
+   COLOUR and TYPE: deep navy ground, gold accent, white surfaces; Manrope + Inter.
+   LAYOUT: sticky bar, hero, trust strip, how it works, tariffs, agencies, CTA, footer. */
+:root{color-scheme:light dark;--bg:light-dark(#f5f6fa,#070c1f);--ink:light-dark(#0d1531,#eef1fb);--mute:light-dark(#5a6383,#a3abc9);--navy:#0b1638;--navy2:#13224f;--mar:#8c1d40;--mar2:#b3264f;--marI:light-dark(#9b1f45,#ff7fa3);--gold:#f2b705;--gold2:#ffd54a;--card:light-dark(#ffffff,#0f1840);--line:light-dark(#e4e7f0,#223064);--soft:light-dark(#eef1f8,#0c1433)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}html{scroll-behavior:smooth;scroll-padding-top:80px}
+html{overflow-x:clip}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Inter,system-ui,sans-serif;overflow-x:clip;-webkit-font-smoothing:antialiased}
+h1,h2,h3{font-family:Manrope,Inter,sans-serif;line-height:1.08;text-wrap:balance;margin:0;letter-spacing:-.02em}
+.band{padding:clamp(56px,8vw,112px) max(5vw,16px)}.wrap{max-width:1200px;margin:0 auto}
+button,input{font:inherit}button{cursor:pointer}:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.num{font-variant-numeric:tabular-nums;white-space:nowrap}
+.rv{opacity:0;transform:translateY(28px);transition:opacity .8s cubic-bezier(.2,.7,.2,1),transform .8s cubic-bezier(.2,.7,.2,1);transition-delay:calc(var(--i,0)*90ms)}.rv.in{opacity:1;transform:none}
+.rv.l{transform:translateX(-48px)}.rv.r{transform:translateX(48px)}@media(max-width:860px){.rv.l,.rv.r{transform:translateY(28px)}}.rv.z{transform:scale(.92)}.rv.l.in,.rv.r.in,.rv.z.in{transform:none}
+.prog{position:fixed;top:0;left:0;height:3px;width:100%;z-index:60;transform-origin:0 50%;transform:scaleX(0);background:linear-gradient(90deg,var(--gold),var(--mar2));pointer-events:none}
+.sh h2::after{content:"";display:block;width:56px;height:4px;border-radius:2px;margin-top:14px;background:linear-gradient(90deg,var(--mar2),var(--gold));transform:scaleX(0);transform-origin:0 50%;transition:transform .9s .25s cubic-bezier(.2,.7,.2,1)}
+[dir=rtl] .sh h2::after{transform-origin:100% 50%}.sh.in h2::after{transform:none}
+.eyebrow{display:inline-flex;align-items:center;gap:8px;font-weight:600;font-size:14px;color:var(--gold)}
+[dir=rtl] body,[dir=rtl] h1,[dir=rtl] h2,[dir=rtl] h3,[dir=rtl] .big,[dir=rtl] .bn{font-family:Cairo,Inter,sans-serif;letter-spacing:0}[dir=rtl] .dir button,[dir=rtl] .num,[dir=rtl] .amt,[dir=rtl] .chips button,[dir=rtl] .route{direction:ltr;unicode-bidi:isolate}[dir=rtl] .step::before{right:auto;left:18px}
+img{display:block;max-width:100%}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}.rv{opacity:1;transform:none}}
+</style>
 </head>
 <body>
-<p style="padding:24px">Ouverture de l'espace agent…</p>
-<noscript><a href="../?agent=1" style="color:#e8c15a">Ouvrir l'espace agent</a></noscript>
+
+<!-- Banknote illustrations, drawn once and reused -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+ <defs>
+  <linearGradient id="gX" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#7a3fa0"/><stop offset=".55" stop-color="#b0457a"/><stop offset="1" stop-color="#e0833a"/></linearGradient>
+  <linearGradient id="gR" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#0f6b5a"/><stop offset=".55" stop-color="#2e9a6c"/><stop offset="1" stop-color="#c9b23a"/></linearGradient>
+  <pattern id="gl" width="8" height="8" patternUnits="userSpaceOnUse"><path d="M0 8L8 0" stroke="#fff" stroke-opacity=".12" stroke-width="1"/></pattern>
+  <symbol id="nX" viewBox="0 0 320 160">
+   <rect width="320" height="160" rx="10" fill="url(#gX)"/><rect width="320" height="160" rx="10" fill="url(#gl)"/>
+   <rect x="8" y="8" width="304" height="144" rx="6" fill="none" stroke="#fff" stroke-opacity=".45" stroke-width="1.5"/>
+   <circle cx="232" cy="80" r="46" fill="#fff" fill-opacity=".14"/><circle cx="232" cy="80" r="34" fill="none" stroke="#fff" stroke-opacity=".35" stroke-width="1.5" stroke-dasharray="3 3"/>
+   <path d="M210 98c8-26 36-26 44 0" fill="#fff" fill-opacity=".22"/><circle cx="232" cy="66" r="11" fill="#fff" fill-opacity=".22"/>
+   <text x="22" y="40" font-family="Manrope,sans-serif" font-weight="800" font-size="15" fill="#fff" fill-opacity=".9">AFRIQUE CENTRALE</text>
+   <text x="22" y="112" font-family="Manrope,sans-serif" font-weight="800" font-size="40" fill="#fff">10000</text>
+   <text x="22" y="138" font-family="Manrope,sans-serif" font-weight="700" font-size="16" fill="#ffe08a">FRANCS CFA</text>
+   <text x="290" y="36" text-anchor="end" font-family="Manrope,sans-serif" font-weight="800" font-size="18" fill="#fff" fill-opacity=".85">10000</text>
+  </symbol>
+  <symbol id="nR" viewBox="0 0 320 160">
+   <rect width="320" height="160" rx="10" fill="url(#gR)"/><rect width="320" height="160" rx="10" fill="url(#gl)"/>
+   <rect x="8" y="8" width="304" height="144" rx="6" fill="none" stroke="#fff" stroke-opacity=".45" stroke-width="1.5"/>
+   <g transform="translate(232 78)" fill="#fff" fill-opacity=".2"><circle r="20"/><g id="ry">
+    <path d="M0-44l5 16h-10z"/><path d="M0-44l5 16h-10z" transform="rotate(30)"/><path d="M0-44l5 16h-10z" transform="rotate(60)"/><path d="M0-44l5 16h-10z" transform="rotate(90)"/><path d="M0-44l5 16h-10z" transform="rotate(120)"/><path d="M0-44l5 16h-10z" transform="rotate(150)"/></g><use href="#ry" transform="rotate(180)"/></g>
+   <text x="22" y="40" font-family="Manrope,sans-serif" font-weight="800" font-size="15" fill="#fff" fill-opacity=".9">RWANDA</text>
+   <text x="22" y="112" font-family="Manrope,sans-serif" font-weight="800" font-size="40" fill="#fff">5000</text>
+   <text x="22" y="138" font-family="Manrope,sans-serif" font-weight="700" font-size="16" fill="#fff2a8">AMAFARANGA · FRW</text>
+   <text x="290" y="36" text-anchor="end" font-family="Manrope,sans-serif" font-weight="800" font-size="18" fill="#fff" fill-opacity=".85">5000</text>
+  </symbol>
+  <symbol id="fTD" viewBox="0 0 3 3"><rect width="1" height="3" fill="#002664"/><rect x="1" width="1" height="3" fill="#fecb00"/><rect x="2" width="1" height="3" fill="#c60c30"/></symbol>
+  <symbol id="fRW" viewBox="0 0 6 6"><rect width="6" height="3.2" fill="#00a1de"/><rect y="3.2" width="6" height="1.4" fill="#fad201"/><rect y="4.6" width="6" height="1.4" fill="#20603d"/><circle cx="4.7" cy="1.4" r=".55" fill="#e5be01"/></symbol>
+ </defs>
+</svg>
+
+<style>
+.nav{position:sticky;top:0;z-index:20;background:color-mix(in srgb,var(--navy) 88%,transparent);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-bottom:1px solid #ffffff14}
+.nav .wrap{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:12px max(5vw,16px);max-width:none}
+.brand{display:flex;align-items:center;gap:10px;color:#fff;text-decoration:none}
+.mark{width:38px;height:38px;border-radius:10px;background:linear-gradient(135deg,var(--gold),#ff9d1c);display:grid;place-items:center;flex:none}
+.bn{font:800 19px/1 Manrope,sans-serif}.bn small{display:block;font:500 11px/1.4 Inter,sans-serif;color:#aab3d6}
+.nl{display:flex;align-items:center;gap:22px}.nl a{color:#d5dbf2;text-decoration:none;font-weight:500;font-size:15px}.nl a:hover{color:#fff}
+.lang{display:flex;border:1px solid #ffffff2a;border-radius:99px;overflow:hidden}
+.lang button{background:none;border:0;color:#c9cfee;padding:7px 13px;min-height:38px;font-weight:600;font-size:13px}
+.lang button[aria-pressed=true]{background:var(--gold);color:var(--navy)}
+@media(max-width:760px){.nl a{display:none}}
+.nav .bg{display:none;width:42px;height:42px;border:1px solid #ffffff2a;border-radius:12px;background:transparent!important;color:#fff!important;box-shadow:none;padding:0;align-items:center;justify-content:center;flex:none;cursor:pointer}
+.bg span,.bg span:before,.bg span:after{display:block;width:18px;height:2px;background:currentColor;border-radius:2px;transition:transform .25s,opacity .2s;position:relative;content:""}
+.bg span:before{position:absolute;top:-6px;left:0}.bg span:after{position:absolute;top:6px;left:0}
+.bg[aria-expanded=true] span{background:transparent}.bg[aria-expanded=true] span:before{transform:translateY(6px) rotate(45deg)}.bg[aria-expanded=true] span:after{transform:translateY(-6px) rotate(-45deg)}
+.mnu{position:absolute;left:0;right:0;top:100%;background:var(--navy);border-bottom:1px solid #ffffff1f;box-shadow:0 24px 40px -20px #000a;padding:8px max(5vw,16px) 16px;display:none;flex-direction:column;max-height:calc(100vh - 70px);overflow:auto}
+.mnu.on{display:flex}
+.mnu a{color:#e8ecff;text-decoration:none;font-weight:600;font-size:17px;padding:15px 4px;border-bottom:1px solid #ffffff14;min-height:48px;display:flex;align-items:center}
+.mnu a.wa{margin-top:12px;border:0;background:var(--gold);color:var(--navy);justify-content:center;border-radius:14px;font-weight:800}
+@media(max-width:760px){.nav .bg{display:inline-flex}.nav .wrap{gap:10px}.nav .brand .bn small{display:none}}
+@media(min-width:761px){.mnu{display:none!important}}
+</style>
+<div class="prog" id="prog" aria-hidden="true"></div>
+<nav class="nav"><div class="wrap">
+ <a class="brand" href="#top"><span class="mark"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h13l-3.5-3.5M20 16H7l3.5 3.5" fill="none" stroke="#0b1638" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span class="bn">Cash Express<small data-t="tag">Rapidité · Sûreté · Fiabilité</small></span></a>
+ <div class="nl"><a href="#calc" data-t="n1">Calculateur</a><a href="#suivi" data-t="n4">Suivre</a><a href="#tarifs" data-t="n2">Tarifs</a><a href="#agences" data-t="n3">Agences</a><a href="#avis" data-t="tmE">Témoignages</a><a href="#faq" data-t="n5">FAQ</a>
+  <div class="lang" role="group" aria-label="Langue"><button id="lfr" aria-pressed="true">FR</button><button id="len" aria-pressed="false">EN</button><button id="lar" aria-pressed="false" lang="ar">ع</button></div>
+  <button class="bg" id="bg" type="button" aria-label="Menu" aria-expanded="false" aria-controls="mnu"><span></span></button></div>
+</div>
+<div class="mnu" id="mnu"><a href="#calc" data-t="n1">Calculateur</a><a href="#suivi" data-t="n4">Suivre</a><a href="#tarifs" data-t="n2">Tarifs</a><a href="#agences" data-t="n3">Agences</a><a href="#avis" data-t="tmE">Témoignages</a><a href="#faq" data-t="n5">FAQ</a><a class="wa" href="https://wa.me/250784183616" target="_blank" rel="noopener" data-t="bB">Discuter sur WhatsApp</a></div></nav>
+
+<style>
+.hero{position:relative;background:radial-gradient(1200px 600px at 85% 10%,#1d3279 0%,transparent 60%),radial-gradient(900px 500px at 0% 100%,#3a1640 0%,transparent 60%),var(--navy);color:#fff;overflow:hidden;padding-top:clamp(40px,6vw,88px)}
+.hgrid{position:relative;z-index:2;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(32px,5vw,72px);align-items:center}
+.hero h1{font-size:clamp(36px,5vw,58px);font-weight:800}
+.hero h1 em{font-style:normal;background:linear-gradient(90deg,var(--gold),#ffcf5c);-webkit-background-clip:text;background-clip:text;color:transparent}
+.lead{font-size:18px;color:#c8cfec;max-width:32em;margin:20px 0 28px}
+.route{display:inline-flex;align-items:center;gap:14px;background:#ffffff0f;border:1px solid #ffffff1f;border-radius:99px;padding:8px 18px 8px 8px}
+.route svg.f{width:40px;height:40px;border-radius:50%;flex:none}
+.flow{width:72px;height:14px;position:relative;overflow:hidden}
+.flow i{position:absolute;top:5px;width:10px;height:4px;border-radius:2px;background:var(--gold);animation:fl 1.8s linear infinite}
+.flow i:nth-child(2){animation-delay:.6s}.flow i:nth-child(3){animation-delay:1.2s}
+@keyframes fl{from{left:-12px;opacity:0}20%{opacity:1}to{left:76px;opacity:0}}
+.route b{font-weight:600;font-size:14px;color:#e5e9fa}
+.cta{display:flex;flex-wrap:wrap;gap:12px;margin-top:28px;position:relative}
+.cta .btn{position:relative;z-index:1}
+.htxt{position:relative}.htxt>*:not(.fan){position:relative;z-index:1}
+.fan{display:none;position:absolute;z-index:0;top:40px;bottom:250px;inset-inline-end:-6%;width:86%;pointer-events:none;opacity:.42}
+@media(min-width:601px){.fan{bottom:170px}}
+.fan img{position:absolute;width:74%;border-radius:6px;filter:drop-shadow(0 14px 22px #0009);animation:bob 7s ease-in-out infinite}
+.fan img:nth-child(1){top:0;inset-inline-end:0;--r:-12deg;animation-delay:-1s}
+.fan img:nth-child(2){top:28%;inset-inline-end:18%;width:68%;--r:7deg;animation-delay:-3s}
+.fan img:nth-child(3){bottom:0;inset-inline-end:-2%;width:60%;--r:-5deg;animation-delay:-4.5s}
+@keyframes bob{0%,100%{transform:translateY(0) rotate(var(--r))}50%{transform:translateY(-10px) rotate(calc(var(--r) + 3deg))}}
+@media(max-width:900px){.fan{display:block}.hero h1{filter:drop-shadow(0 2px 10px #0b1638e6) drop-shadow(0 0 2px #0b1638)}.lead{text-shadow:0 2px 12px #0b1638f0,0 0 2px #0b1638}}
+.btn{display:inline-flex;align-items:center;gap:10px;min-height:52px;padding:0 24px;border-radius:12px;font-weight:700;text-decoration:none;font-size:16px;transition:transform .2s,box-shadow .2s}
+.btn:hover{transform:translateY(-2px)}
+.bg{background:var(--gold);color:var(--navy);box-shadow:0 10px 30px -10px #f2b70599}.bo{border:1px solid #ffffff40;color:#fff}
+.notes{position:absolute;inset:0;z-index:1;pointer-events:none}
+.notes>*{position:absolute;filter:drop-shadow(0 18px 30px #0008);will-change:transform}
+.hero::before{content:"";position:absolute;inset:0;z-index:0;background:linear-gradient(160deg,var(--mar2),var(--mar) 60%,#5c1029);clip-path:polygon(62% 0,100% 0,100% 100%,44% 100%);opacity:.92;pointer-events:none}
+.hero::after{content:"";position:absolute;inset:0;z-index:0;background:repeating-linear-gradient(115deg,#ffffff07 0 2px,transparent 2px 22px);clip-path:polygon(62% 0,100% 0,100% 100%,44% 100%);pointer-events:none}
+@media(max-width:900px){.hero::before,.hero::after{clip-path:polygon(0 58%,100% 44%,100% 100%,0 100%)}}
+.wave{position:relative;z-index:2;display:block;width:100%;height:70px;margin-top:clamp(40px,6vw,80px)}
+@media(max-width:900px){.hgrid{grid-template-columns:minmax(0,1fr)}.notes{display:none}}
+</style>
+<header class="hero" id="top">
+ <div class="notes" id="notes">
+  <img src="/img/rwf-5000-stack.webp" alt="" style="width:200px;left:-70px;top:66%;--r:-12deg" data-sp=".18">
+  <img src="/img/xaf-1000.webp" alt="" style="width:200px;right:-30px;top:8%;--r:12deg;border-radius:6px" data-sp=".4">
+  <img src="/img/rwf-2000.webp" alt="" style="width:230px;left:36%;bottom:2%;--r:6deg;opacity:.55" data-sp=".15">
+  <svg viewBox="0 0 320 160" style="width:170px;right:28%;top:2%;--r:-10deg;opacity:.35" data-sp=".55"><use href="#nX"/></svg>
+ </div>
+ <div class="wrap hgrid band" style="padding-top:0;padding-bottom:0">
+  <div class="rv htxt">
+   <div class="fan" aria-hidden="true"><img src="/img/xaf-1000.webp" alt=""><img src="/img/rwf-2000-flat.webp" alt=""><img src="/img/rwf-5000-stack.webp" alt=""></div>
+   <span class="eyebrow" data-t="eb">Transfert d'argent Tchad ⇄ Rwanda · 7j/7</span>
+   <h1 style="margin-top:14px" data-t="h1">Envoyez en confiance. <em>Sachez exactement</em> ce qui arrive.</h1>
+   <p class="lead" data-t="lead">Frais, taux bancaire du jour et montant reçu, calculés en direct. Retrait immédiat en cash, Airtel Money au Tchad ou MTN Mobile Money au Rwanda.</p>
+   <div class="route"><svg class="f" aria-label="Tchad"><use href="#fTD"/></svg><span class="flow"><i></i><i></i><i></i></span><svg class="f" aria-label="Rwanda"><use href="#fRW"/></svg><b data-t="imm">Réception immédiate</b></div>
+   <div class="cta"><a class="btn bg" href="#calc" data-t="c1">Calculer mon envoi</a><a class="btn bo" href="#agences" data-t="c2">Nos agences</a></div>
+  </div>
+
+<style>
+.ticket{position:relative;background:var(--card);color:var(--ink);border-radius:22px;box-shadow:0 40px 80px -30px #000c,0 0 0 1px #ffffff10;overflow:hidden}
+.tin{padding:clamp(20px,2.6vw,30px)}
+.th{display:flex;justify-content:space-between;align-items:center;margin-bottom:16px}
+.th h3{font-size:20px}.live{display:inline-flex;align-items:center;gap:6px;font-size:13px;color:var(--mute);font-weight:500}
+.live::before{content:"";width:8px;height:8px;border-radius:50%;background:#1fae4b;box-shadow:0 0 0 0 #1fae4b88;animation:pu 2s infinite}
+@keyframes pu{70%{box-shadow:0 0 0 8px #1fae4b00}100%{box-shadow:0 0 0 0 #1fae4b00}}
+.dir{display:grid;grid-template-columns:1fr 1fr;background:var(--soft);border-radius:12px;padding:4px;gap:4px}
+.dir button{border:0;background:none;border-radius:9px;min-height:46px;font-weight:600;color:var(--mute);font-size:15px;display:flex;align-items:center;justify-content:center;gap:8px;transition:background .25s,color .25s}
+.dir button svg{width:18px;height:18px;border-radius:50%}
+.dir button[aria-pressed=true]{background:var(--navy);color:#fff}
+.dir.fee{margin-top:10px}.dir.fee button{min-height:38px;font-size:14px}
+.fl{display:inline-flex;align-items:center;gap:6px}.th{flex-wrap:wrap;gap:6px 12px}
+@media(max-width:520px){.fl{display:none}.dir button{font-size:14px}}
+label{display:block;font-weight:600;font-size:14px;margin:18px 0 8px;color:var(--mute)}
+.amt{display:flex;align-items:center;gap:10px;border:1.5px solid var(--line);border-radius:14px;background:var(--bg);padding:0 16px;transition:border-color .2s,box-shadow .2s}
+.amt:focus-within{border-color:var(--gold);box-shadow:0 0 0 4px #f2b70526}
+.amt input{flex:1;border:0;background:none;color:var(--ink);font:800 30px/1 Manrope,sans-serif;padding:16px 0;width:100%}
+.amt input:focus{outline:none}.amt span{font-weight:700;color:var(--mute);font-size:15px}
+.amt.rcv{background:light-dark(#fff8e1,#1d1a0c);border-color:light-dark(#f2d77a,#5a4a12)}
+.swap{display:flex;align-items:center;gap:10px;margin:8px 0}.swap span{flex:1;height:1px;background:var(--line)}
+.swap button{width:44px;height:44px;border-radius:50%;border:1.5px solid var(--line);background:var(--card);color:var(--ink);display:grid;place-items:center;transition:transform .35s,border-color .2s}
+.swap button:hover{border-color:var(--gold)}.swap button.spin{transform:rotate(180deg)}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.chips button{border:1px solid var(--line);background:none;color:var(--ink);border-radius:99px;padding:6px 12px;font-size:13px;min-height:36px;font-weight:500}
+.chips button:hover{border-color:var(--gold)}
+.res{background:linear-gradient(160deg,var(--navy2),var(--navy));color:#fff;padding:clamp(20px,2.6vw,30px);position:relative}
+.rl{font-size:14px;color:#aab3d6}
+.big{font:800 clamp(34px,4.6vw,46px)/1.05 Manrope,sans-serif;color:var(--gold2);margin:6px 0 16px;letter-spacing:-.02em}
+.rows{display:grid;gap:8px;font-size:15px}.rows div{display:flex;justify-content:space-between;gap:12px;padding-bottom:8px;border-bottom:1px solid #ffffff18}
+.rows span:first-child{color:#c8cfec}.rows div:last-child{border:0;padding:0;font-weight:700;font-size:16px}.rows div:last-child span{color:#fff}
+.warn{background:#ffffff12;border-left:3px solid var(--gold);padding:12px 14px;border-radius:8px;font-size:14px}
+.wa{display:flex;align-items:center;justify-content:center;gap:10px;margin-top:18px;background:#22b455;color:#fff;text-decoration:none;font-weight:700;border-radius:12px;min-height:54px;font-size:16px;transition:background .2s,transform .2s}
+.wa:hover{background:#1c9c49;transform:translateY(-1px)}
+.rate{font-size:12.5px;color:#9aa3c7;margin-top:12px;text-align:center}
+</style>
+  <div class="ticket rv" id="calc" aria-live="polite" style="transition-delay:.15s">
+   <div class="tin">
+    <div class="th"><h3 data-t="cT">Calculateur de transfert</h3><span class="live" data-t="lv">Taux du jour</span></div>
+    <div class="dir" role="group" aria-label="Direction">
+     <button id="dTR" aria-pressed="true"><span class="fl"><svg><use href="#fTD"/></svg>→<svg><use href="#fRW"/></svg></span><span data-t="d1">Tchad → Rwanda</span></button>
+     <button id="dRT" aria-pressed="false"><span class="fl"><svg><use href="#fRW"/></svg>→<svg><use href="#fTD"/></svg></span><span data-t="d2">Rwanda → Tchad</span></button>
+    </div>
+    <div class="dir fee" role="group" aria-label="Frais">
+     <button id="fX" aria-pressed="true" data-t="fx">Hors frais</button>
+     <button id="fI" aria-pressed="false" data-t="fi">Frais inclus</button>
+    </div>
+    <label for="amt" id="lab">Vous envoyez</label>
+    <div class="amt"><input id="amt" inputmode="numeric" autocomplete="off" value="100 000"><span id="cur">FCFA</span></div>
+    <div class="swap"><span></span><button id="sw" type="button" aria-label="Inverser le sens"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M7 4v16M3 16l4 4 4-4M17 20V4M13 8l4-4 4 4"/></svg></button><span></span></div>
+    <label for="rcv" id="lab2" style="margin-top:0">Le bénéficiaire reçoit</label>
+    <div class="amt rcv"><input id="rcv" inputmode="numeric" autocomplete="off"><span id="cur2">RWF</span></div>
+    <div class="chips" id="chips"></div>
+   </div>
+   <div class="res" id="res"></div>
+  </div>
+ </div>
+ <svg class="wave" viewBox="0 0 1440 70" preserveAspectRatio="none" aria-hidden="true"><path d="M0 40C240 80 480 0 720 20s480 50 720 10V70H0z" fill="var(--bg)"/></svg>
+</header>
+
+<style>
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;margin-top:-20px}
+.st{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:22px;transition:transform .3s,box-shadow .3s}.st:hover{transform:translateY(-4px);box-shadow:0 18px 36px -22px #8c1d4066}.st:nth-child(even) .ic{background:#8c1d401f}.st:nth-child(even) .ic svg{stroke:var(--marI)}
+.st b{display:block;font:800 26px/1.1 Manrope,sans-serif;margin-bottom:4px}.st span{color:var(--mute);font-size:14px}
+.st .ic{width:40px;height:40px;border-radius:10px;background:#f2b70522;display:grid;place-items:center;margin-bottom:14px}
+@media(max-width:860px){.stats{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
+</style>
+<section class="band" style="padding-top:20px;padding-bottom:0">
+ <div class="wrap stats">
+  <div class="st rv"><div class="ic"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#c99400" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></div><b data-t="s1b">7j/7</b><span data-t="s1s">Ouvert tous les jours</span></div>
+  <div class="st rv" style="--i:1"><div class="ic"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#c99400" stroke-width="2.2" stroke-linecap="round"><path d="M13 2L4 14h7l-1 8 9-12h-7z"/></svg></div><b data-t="s2b">Immédiat</b><span data-t="s2s">Réception le jour même</span></div>
+  <div class="st rv" style="--i:2"><div class="ic"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#c99400" stroke-width="2.2" stroke-linecap="round"><path d="M3 10h18M5 10v8M19 10v8M9 10v8M15 10v8M2 21h20M12 3l9 5H3z"/></svg></div><b data-t="s3b">Taux bancaire</b><span data-t="s3s">Pas le taux Google</span></div>
+  <div class="st rv" style="--i:3"><div class="ic"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#c99400" stroke-width="2.2" stroke-linecap="round"><rect x="6" y="2" width="12" height="20" rx="2"/><path d="M11 18h2"/></svg></div><b data-t="s4b">Mobile Money</b><span data-t="s4s">Airtel Money et MTN MoMo</span></div>
+ </div>
+</section>
+
+<style>
+.rib{overflow:hidden;padding:36px 0 0;mask-image:linear-gradient(90deg,transparent,#000 10%,#000 90%,transparent);-webkit-mask-image:linear-gradient(90deg,transparent,#000 10%,#000 90%,transparent)}
+.rt{display:flex;gap:28px;width:max-content;animation:rb 40s linear infinite;align-items:center}
+.rt img{height:110px;width:auto;border-radius:6px;box-shadow:0 12px 24px -12px #0b163880}
+.rt img.cut{box-shadow:none;height:130px}
+@keyframes rb{to{transform:translateX(-50%)}}
+.rib:hover .rt{animation-play-state:paused}
+@media(max-width:600px){.rt img{height:80px}.rt img.cut{height:96px}}
+</style>
+<div class="rib" aria-hidden="true"><div class="rt" id="rt"></div></div>
+
+<style>
+.sh{max-width:640px;margin-bottom:40px}.sh h2{font-size:clamp(30px,3.6vw,42px);margin-top:10px}.sh p{color:var(--mute);font-size:17px;margin:14px 0 0}
+.steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px;counter-reset:s}
+.step{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:28px;position:relative;overflow:hidden}
+.step::before{counter-increment:s;content:"0" counter(s);font:800 54px/1 Manrope,sans-serif;color:var(--gold);opacity:.22;position:absolute;right:18px;top:14px}
+.step h3{font-size:20px;margin-bottom:8px}.step p{color:var(--mute);margin:0}
+@media(max-width:860px){.steps{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section class="band">
+ <div class="wrap">
+  <div class="sh rv"><span class="eyebrow" data-t="hE">Simple et transparent</span><h2 data-t="hT">Trois étapes, aucune surprise</h2></div>
+  <div class="steps">
+   <div class="step rv"><h3 data-t="a1">Calculez</h3><p data-t="a1p">Choisissez le sens, tapez le montant : frais, taux et somme reçue s'affichent aussitôt.</p></div>
+   <div class="step rv" style="transition-delay:.1s"><h3 data-t="a2">Confirmez sur WhatsApp</h3><p data-t="a2p">Un clic envoie tout le détail à notre agent, déjà rempli.</p></div>
+   <div class="step rv" style="transition-delay:.2s"><h3 data-t="a3">Le bénéficiaire reçoit</h3><p data-t="a3p">Retrait en cash à l'agence ou directement sur Airtel Money ou MTN Mobile Money.</p></div>
+  </div>
+ </div>
+</section>
+
+<style>
+.tw{position:relative;background:var(--navy);color:#fff;overflow:hidden}
+.tw::before{content:"";position:absolute;inset:0;background:linear-gradient(160deg,var(--mar2),var(--mar) 55%,#5c1029);clip-path:polygon(48% 0,100% 0,100% 100%,38% 100%);pointer-events:none}
+@media(max-width:860px){.tw::before{clip-path:polygon(0 42%,100% 34%,100% 100%,0 100%)}}
+.more{display:none;margin-top:10px;width:100%;min-height:46px;border-radius:12px;border:1px solid #ffffff40;background:#ffffff12;color:#fff;font-weight:700}
+@media(max-width:860px){.tbx.short tbody tr:nth-child(n+7):not(.on){display:none}.more{display:block}}
+.tw .sh p{color:#b8c0e2}
+.tgrid{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:clamp(28px,5vw,64px);align-items:start;position:relative;z-index:1}
+.stack{position:relative;width:min(100%,440px);aspect-ratio:1.15/1;margin:8px auto 40px}
+.stack img{position:absolute;width:80%;left:8%;border-radius:8px;filter:drop-shadow(0 20px 30px #0009);transition:transform .2s linear}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th,td{padding:11px 16px;text-align:start;border-bottom:1px solid #ffffff14}th{color:#aab3d6;font-weight:600;font-size:13px}
+td:last-child,th:last-child{text-align:end}
+tbody tr{transition:background .3s}tr.on td{background:#f2b7051f;color:var(--gold2);font-weight:700}
+.tbx{background:#ffffff08;border:1px solid #ffffff18;border-radius:18px;padding:8px;max-height:560px;overflow:auto}
+.nb{font-size:13px;color:#aab3d6;margin-top:14px}
+@media(max-width:860px){.tgrid{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section class="band tw" id="tarifs">
+ <div class="wrap tgrid">
+  <div>
+   <div class="sh rv"><span class="eyebrow" data-t="tE">Fiche tarifaire</span><h2 data-t="tT">Des frais clairs, affichés à l'avance</h2><p data-t="tS">Les frais dépendent du montant envoyé, en FCFA. Votre tranche s'illumine quand vous utilisez le calculateur.</p></div>
+   <div class="stack" id="stack">
+    <img src="/img/rwf-500.webp" alt="Billet de 500 FRW" style="top:4%;transform:rotate(-8deg)">
+    <img src="/img/xaf-1000.webp" alt="Billet de 1000 FCFA" style="top:24%;transform:rotate(5deg)">
+    <img src="/img/rwf-2000-flat.webp" alt="Billet de 2000 FRW" style="top:44%;transform:rotate(-3deg)">
+   </div>
+  </div>
+  <div class="rv">
+   <div class="tbx short" id="tbx"><table><thead><tr><th data-t="thA">Montant envoyé (FCFA)</th><th data-t="thF">Frais</th></tr></thead><tbody id="tb"></tbody></table></div>
+   <button class="more" id="more" data-t="mo">Voir toute la grille</button>
+   <p class="nb" data-t="nb">Tarifs susceptibles de changer à tout moment. Moins de 25 000 ou plus de 1 000 000 FCFA : <a class="wal" href="https://wa.me/250784183616?text=Bonjour%20Cash%20Express%2C%20" target="_blank" rel="noopener">contactez-nous sur WhatsApp</a>.</p>
+  </div>
+ </div>
+</section>
+
+<style>
+.ags{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:20px}
+a.wal{color:var(--marI);font-weight:700;text-decoration:underline;text-underline-offset:3px;text-decoration-thickness:1.5px}.tw a.wal,.wtop a.wal{color:var(--gold2)}.tres a.wal{color:inherit}
+.map{display:inline-flex;align-items:center;gap:6px;margin:10px 8px 0 0;min-height:40px;padding:0 14px;border-radius:99px;background:var(--mar);color:#fff!important;font-size:14px;font-weight:700;text-decoration:none}.map:hover{background:var(--mar2)}
+.ag{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:28px;display:grid;grid-template-columns:auto 1fr;gap:18px;align-items:start;transition:transform .3s,box-shadow .3s}
+.ag:hover{transform:translateY(-4px);box-shadow:0 24px 40px -24px #0b163866}
+.ag svg.f{width:56px;height:56px;border-radius:50%;box-shadow:0 0 0 4px var(--soft)}
+.ag h3{font-size:22px;margin-bottom:6px}.ag p{margin:4px 0;color:var(--mute)}
+.ag a{color:var(--ink);font-weight:600;text-decoration:none}.ag a:hover{color:#c99400}
+.ph{display:flex;flex-wrap:wrap;gap:4px 18px;margin:10px 0 4px!important}[dir=rtl] .ph a{direction:ltr;unicode-bidi:isolate}
+.pay{display:inline-block;margin-top:10px;font-size:13px;font-weight:600;padding:5px 10px;border-radius:99px;background:var(--soft);color:var(--ink)}
+@media(max-width:860px){.ags{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:480px){.ag{grid-template-columns:minmax(0,1fr);padding:22px}.ag svg.f{width:48px;height:48px}}
+</style>
+<style>
+.chs{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);gap:clamp(24px,4vw,56px);align-items:center}
+.chc{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:clamp(16px,2.4vw,24px)}
+.chh{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:6px 16px;margin-bottom:8px}
+.chh b{font:800 clamp(28px,3.4vw,36px)/1 Manrope,sans-serif}.chh span{font-size:14px;color:var(--mute)}
+.chs2{display:flex;background:var(--soft);border-radius:99px;padding:3px}.chs2 button{border:0;background:none;color:var(--mute);font-weight:700;font-size:13px;border-radius:99px;min-height:34px;padding:0 12px}.chs2 button[aria-pressed=true]{background:var(--navy);color:#fff}[dir=rtl] .chs2{direction:ltr}
+.chg{font-weight:700;font-size:14px;padding:3px 10px;border-radius:99px}.chg.up{background:#22b4551f;color:#178a41}.chg.dn{background:#e5484d1a;color:#c0353a}
+.fig{position:relative;height:240px}.fig>svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.tip{position:absolute;top:0;transform:translateX(-50%);background:var(--navy);color:#fff;font-size:12.5px;font-weight:600;padding:5px 9px;border-radius:8px;white-space:nowrap;pointer-events:none;opacity:0;transition:opacity .15s}
+@media(max-width:860px){.chs{grid-template-columns:minmax(0,1fr)}.fig{height:200px}}
+</style>
+<section class="band" id="taux" hidden>
+ <div class="wrap chs">
+  <div class="sh rv l"><span class="eyebrow" data-t="cE">Notre taux</span><h2 data-t="cH">Le taux Cash Express, jour après jour</h2><p data-t="cS">Le taux Cash Express appliqué chaque jour depuis 30 jours. Un jour sans nouveau taux garde celui de la veille.</p></div>
+  <div class="chc rv r">
+   <div class="chh"><div class="chs2" role="group" aria-label="Sens"><button id="chA1" aria-pressed="true">FCFA → RWF</button><button id="chA2" aria-pressed="false">RWF → FCFA</button></div><span class="chg" id="chG"></span></div>
+   <div class="chh" style="margin-bottom:14px"><b class="num" id="chV"></b><span id="chD"></span></div>
+   <div class="fig" id="chF"><svg id="chS" aria-label="Courbe du taux sur 30 jours"></svg><div class="tip" id="chT"></div></div>
+  </div>
+ </div>
+</section>
+
+<style>
+.trk{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(24px,4vw,56px);align-items:start}
+.tform{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:clamp(20px,3vw,30px)}
+.tform input{width:100%;border:1.5px solid var(--line);border-radius:12px;padding:14px;background:var(--bg);color:var(--ink);font-size:17px}
+.tform input:focus{outline:none;border-color:var(--gold);box-shadow:0 0 0 4px #f2b70526}
+#tCode{text-transform:uppercase;letter-spacing:.08em;font-weight:700}
+.tform button{margin-top:16px;width:100%;min-height:52px;border:0;border-radius:12px;background:var(--navy);color:#fff;font-weight:700;font-size:16px}
+.tres{margin-top:16px;border-radius:14px;padding:18px;font-size:15px}
+.tres b{display:block;font:800 30px/1.1 Manrope,sans-serif;margin:6px 0}
+.tres.ok{background:#22b4551a;border:1px solid #22b45555}.tres.paid{background:var(--soft);border:1px solid var(--line)}.tres.bad{background:#e5484d14;border:1px solid #e5484d55;color:light-dark(#a1262b,#ff9b9e)}
+@media(max-width:860px){.trk{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section class="band" id="suivi" style="padding-bottom:clamp(28px,4vw,56px)">
+ <div class="wrap trk">
+  <div class="sh rv"><span class="eyebrow" data-t="kE">Suivi</span><h2 data-t="kT">Votre argent est-il arrivé ?</h2><p data-t="kS">Vous avez envoyé ou vous devez recevoir de l'argent ? Entrez votre numéro de téléphone et le code de retrait : vous voyez tout de suite le montant et s'il a été retiré.</p></div>
+  <form class="tform rv" id="tForm" novalidate>
+   <label for="tPhone" data-t="kP">Numéro de l'expéditeur ou du bénéficiaire</label><input id="tPhone" type="tel" inputmode="tel" autocomplete="tel" placeholder="07xx xxx xxx">
+   <label for="tCode" data-t="kC">Code de retrait</label><input id="tCode" autocomplete="off" autocapitalize="characters" placeholder="CX-XXXXX" maxlength="9">
+   <button type="submit" id="tGo" data-t="kB">Vérifier</button>
+   <div id="tRes" aria-live="polite"></div>
+  </form>
+ </div>
+</section>
+
+<section class="band" id="agences">
+ <div class="wrap">
+  <div class="sh rv"><span class="eyebrow" data-t="gE">Nos agences</span><h2 data-t="gT">Présents des deux côtés</h2><p data-t="gS">Toutes les villes clés du Tchad, y compris les régions éloignées grâce à Airtel Money, et Kigali au Rwanda.</p></div>
+  <div class="ags">
+   <div class="ag rv l"><svg class="f" aria-hidden="true"><use href="#fTD"/></svg><div><h3>Tchad</h3><p data-t="aTd">Quartier Bolo, près du restaurant Nanoui</p><p class="ph"><a class="num" href="tel:+23561481616">+235 61 48 16 16</a><a class="num" href="tel:+23595834604">+235 95 83 46 04</a></p><span class="pay" data-t="pT">Cash ou Airtel Money</span><br><a class="map" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&amp;query=Quartier%20Bolo%20restaurant%20Nanoui%20N%27Djamena%20Tchad"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22s7-6.2 7-12a7 7 0 0 0-14 0c0 5.8 7 12 7 12z"/><circle cx="12" cy="10" r="2.5"/></svg><span data-t="mp">Itinéraire</span></a></div></div>
+   <div class="ag rv r"><svg class="f" aria-hidden="true"><use href="#fRW"/></svg><div><h3>Rwanda</h3><p data-t="aRw">Kabeza (Escalier), Kigali · Kimironko / Remera</p><p class="ph"><a class="num" href="https://wa.me/250784183616" target="_blank" rel="noopener"><svg width="15" height="15" viewBox="0 0 24 24" aria-hidden="true" style="vertical-align:-2px;margin-inline-end:5px"><path fill="#22b455" d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2Zm4.5 12.1c-.2-.1-1.5-.7-1.7-.8s-.4-.1-.6.1-.6.8-.8 1-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.3-.4.3-.4.7-1.3.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.2 5.2 0 0 0 1.1 2.7 11.8 11.8 0 0 0 4.5 4c1.7.7 2.3.8 3.2.6a2.7 2.7 0 0 0 1.8-1.2 2.2 2.2 0 0 0 .1-1.3c0-.1-.2-.2-.5-.3Z"/></svg>+250 784 183 616</a><a class="num" href="tel:+23566202059">+235 66 20 20 59</a></p><span class="pay" data-t="pR">Cash ou MTN Mobile Money</span><br><a class="map" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&amp;query=Kabeza%20Kigali%20Rwanda"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22s7-6.2 7-12a7 7 0 0 0-14 0c0 5.8 7 12 7 12z"/><circle cx="12" cy="10" r="2.5"/></svg><span data-t="mp2">Itinéraire</span></a></div></div>
+  </div>
+ </div>
+</section>
+
+<style>
+.cb{background:linear-gradient(120deg,var(--mar),var(--mar2));color:#fff!important;border-radius:24px;padding:clamp(32px,5vw,56px);display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:24px;color:var(--navy);position:relative;overflow:hidden}
+.cb h2{font-size:clamp(26px,3.2vw,38px);max-width:16em}
+.cb svg.n{position:absolute;width:240px;right:-40px;bottom:-60px;opacity:.25;transform:rotate(-14deg)}
+.cb .btn{background:var(--gold);color:var(--navy);position:relative}.cb h2{color:#fff}
+.adm{background:var(--card);border:1.5px dashed var(--line);border-radius:18px;padding:24px;max-width:600px;margin:0 auto}
+.adm .r{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}
+.adm input{width:100%;border:1.5px solid var(--line);border-radius:10px;padding:12px;background:var(--bg);color:var(--ink);font-size:16px}
+.adm button{margin-top:16px;background:var(--navy);color:#fff;border:0;border-radius:10px;min-height:48px;padding:0 22px;font-weight:700}
+.ok{color:#1fae4b;font-weight:600}.ok.err{color:#e5484d}.adm button.sec{background:none;color:var(--ink);border:1.5px solid var(--line)}.adm input{margin-bottom:2px}
+footer{background:var(--navy);color:#aab3d6;font-size:14px;padding:36px max(5vw,16px)}
+footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:16px}footer a{color:#aab3d6}
+@media(max-width:600px){.adm .r{grid-template-columns:minmax(0,1fr)}}
+.tm-sum{margin:-14px 0 22px;font-weight:700;color:var(--ink)}.tm-sum b{color:var(--gold)}
+.tm-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(270px,1fr));gap:16px}
+.tm-card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:22px;display:flex;flex-direction:column;gap:14px;box-shadow:0 18px 40px -30px #0b1638;position:relative;overflow:hidden}
+.tm-card::before{content:"\201C";position:absolute;right:16px;top:-6px;font:800 84px/1 Manrope,serif;color:var(--gold);opacity:.18}
+.tm-st{color:var(--gold);letter-spacing:2px;font-size:17px}.tm-st i{font-style:normal;color:var(--line)}
+.tm-card p{margin:0;font-size:15.5px;line-height:1.6;overflow-wrap:anywhere}
+.tm-by{display:flex;align-items:center;gap:12px;margin-top:auto}
+.tm-av{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;font:800 16px Manrope,sans-serif;color:#fff;background:linear-gradient(135deg,var(--navy),var(--mar2));flex:none}
+.tm-by b{display:block;font-size:15px}.tm-by small{color:var(--mute);font-size:13px}
+.tm-empty{grid-column:1/-1;text-align:center;color:var(--mute);padding:26px;border:1px dashed var(--line);border-radius:18px}
+.tm-more{min-height:46px;padding:0 22px;border-radius:12px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);font-weight:700;cursor:pointer}
+.tm-form{position:relative;max-width:640px;margin:36px auto 0;background:var(--card);border:1px solid var(--line);border-radius:20px;padding:clamp(20px,4vw,30px);box-shadow:0 24px 50px -34px #0b1638}
+.tm-form h3{font-size:22px;margin:0 0 16px}
+.tm-form label{display:block;font-size:13px;font-weight:700;color:var(--mute);margin:14px 0 6px}
+.tm-form input,.tm-form select,.tm-form textarea{width:100%;box-sizing:border-box;min-height:48px;padding:10px 14px;border-radius:12px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);font:inherit;font-size:16px}
+.tm-form textarea{resize:vertical;min-height:110px}
+.tm-form input:focus,.tm-form select:focus,.tm-form textarea:focus{outline:none;border-color:var(--gold);box-shadow:0 0 0 4px #f2b70530}
+.tm-row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+@media(max-width:520px){.tm-row{grid-template-columns:1fr}}
+.tm-stars{display:flex;gap:6px}.tm-stars button{background:none;border:0;padding:2px;font-size:32px;line-height:1;cursor:pointer;color:var(--line);transition:transform .12s,color .12s}
+.tm-stars button.on{color:var(--gold)}.tm-stars button:hover{transform:scale(1.15)}
+.tm-cnt{text-align:end;font-size:12px;color:var(--mute);margin-top:4px}
+.tm-form .btn{width:100%;justify-content:center;margin-top:16px;border:0;cursor:pointer}
+.tm-msg{min-height:1.3em;margin:12px 0 0;font-weight:600;font-size:15px}.tm-msg.err{color:#d6404a}.tm-msg.ok{color:#1b9a50}
+.faq{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);gap:clamp(24px,4vw,56px);align-items:start}
+.faq details{background:var(--card);border:1px solid var(--line);border-radius:16px;margin-bottom:10px;transition:border-color .2s,box-shadow .2s}
+.faq details[open]{border-color:var(--mar2);box-shadow:0 14px 30px -22px #8c1d4088}
+.faq summary{list-style:none;cursor:pointer;padding:18px 54px 18px 20px;font:700 16.5px/1.35 Manrope,sans-serif;position:relative}
+[dir=rtl] .faq summary{padding:18px 20px 18px 54px}
+.faq summary::-webkit-details-marker{display:none}
+.faq summary::after{content:"";position:absolute;inset-inline-end:20px;top:50%;width:22px;height:22px;margin-top:-11px;border-radius:50%;background:var(--soft) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%238c1d40' stroke-width='3' stroke-linecap='round'%3E%3Cpath d='M12 6v12M6 12h12'/%3E%3C/svg%3E") center/14px no-repeat;transition:transform .3s}
+.faq details[open] summary::after{transform:rotate(45deg)}
+.faq details p{margin:0;padding:0 20px 18px;color:var(--mute)}
+@media(max-width:860px){.faq{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section class="band" id="avis" style="padding-top:0">
+ <div class="wrap">
+  <div class="sh rv"><span class="eyebrow" data-t="tmE">Témoignages</span><h2 data-t="tmH">Ils nous font confiance</h2><p data-t="tmS">Des clients qui envoient de l'argent entre le Tchad et le Rwanda partagent leur expérience.</p></div>
+  <p class="tm-sum" id="tmSum" hidden></p>
+  <div class="tm-grid" id="tmList"></div>
+  <p style="text-align:center;margin:18px 0 0"><button type="button" class="tm-more" id="tmMore" hidden data-t="tmMore">Voir plus d'avis</button></p>
+  <form class="tm-form rv" id="tmForm" novalidate>
+   <h3 data-t="tmF">Laissez votre témoignage</h3>
+   <div class="tm-row">
+    <div><label for="tmN" data-t="tmN">Votre nom</label><input id="tmN" maxlength="60" autocomplete="name"></div>
+    <div><label for="tmC" data-t="tmC">Pays</label><select id="tmC"><option value="TD" data-t="tmTD">Tchad</option><option value="RW" data-t="tmRW">Rwanda</option><option value="other" data-t="tmOt">Autre</option></select></div>
+   </div>
+   <label data-t="tmR">Votre note</label>
+   <div class="tm-stars" id="tmStars" role="radiogroup" aria-label="Note"></div>
+   <label for="tmM" data-t="tmM">Votre message</label>
+   <textarea id="tmM" rows="4" maxlength="400"></textarea>
+   <div class="tm-cnt"><span id="tmCnt">0</span>/400</div>
+   <input id="tmW" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px;opacity:0">
+   <button class="btn gold" id="tmGo" type="submit" data-t="tmB">Publier mon avis</button>
+   <p class="tm-msg" id="tmMsg" role="status"></p>
+  </form>
+ </div>
+</section>
+
+<section class="band" id="faq" style="padding-top:0">
+ <div class="wrap faq">
+  <div class="sh rv l"><span class="eyebrow" data-t="fE">Questions fréquentes</span><h2 data-t="fH">Tout ce qu'il faut savoir</h2><p data-t="fS">Une autre question ? <a class="wal" href="https://wa.me/250784183616?text=Bonjour%20Cash%20Express%2C%20" target="_blank" rel="noopener">Écrivez-nous sur WhatsApp</a>, nous répondons 7 jours sur 7.</p></div>
+  <div>
+   <details class="rv" style="--i:0"><summary data-t="q1">Combien de temps prend un transfert ?</summary><p data-t="a1x">La réception est immédiate : le bénéficiaire peut retirer l'argent dès que l'agent a enregistré le dépôt, 7 jours sur 7.</p></details>
+   <details class="rv" style="--i:1"><summary data-t="q2">Que faut-il pour retirer l'argent ?</summary><p data-t="a2x">Le code de retrait reçu sur WhatsApp et une pièce d'identité. L'agent vérifie la pièce avant de payer.</p></details>
+   <details class="rv" style="--i:2"><summary data-t="q3">Comment le bénéficiaire reçoit-il l'argent ?</summary><p data-t="a3x">Au Tchad, en cash ou sur Airtel Money. Au Rwanda, en cash ou sur MTN Mobile Money.</p></details>
+   <details class="rv" style="--i:3"><summary data-t="q4">Quel taux utilisez-vous ?</summary><p data-t="a4x">Le taux bancaire du jour, pas celui de Google. Il est affiché dans le calculateur, et son historique dans le graphique ci-dessus.</p></details>
+   <details class="rv" style="--i:4"><summary data-t="q5">Quel montant puis-je envoyer ?</summary><p data-t="a5x">De 25 000 à 1 000 000 FCFA, selon la fiche tarifaire. Pour un autre montant, <a class="wal" href="https://wa.me/250784183616?text=Bonjour%20Cash%20Express%2C%20" target="_blank" rel="noopener">écrivez-nous sur WhatsApp</a>.</p></details>
+   <details class="rv" style="--i:5"><summary data-t="q6">J'ai perdu mon code, que faire ?</summary><p data-t="a6x"><a class="wal" href="https://wa.me/250784183616?text=Bonjour%20Cash%20Express%2C%20j%27ai%20perdu%20mon%20code%20de%20retrait." target="_blank" rel="noopener">Écrivez à l'agence sur WhatsApp</a> avec votre numéro de téléphone. L'agent retrouve le transfert et vous renvoie le code.</p></details>
+   <details class="rv" style="--i:6"><summary data-t="q7">Comment savoir si l'argent est arrivé ?</summary><p data-t="a7x">Dans la partie « Suivre », entrez votre numéro (expéditeur ou bénéficiaire) et le code : le montant et son état s'affichent tout de suite.</p></details>
+  </div>
+ </div>
+</section>
+
+<section class="band" style="padding-top:0">
+ <div class="wrap"><div class="cb rv z"><svg class="n" viewBox="0 0 320 160" aria-hidden="true"><use href="#nR"/></svg><h2 data-t="bT">Prêt à envoyer ? Écrivez-nous sur WhatsApp.</h2><a class="btn" id="waBig" href="https://wa.me/250784183616" data-t="bB">Discuter sur WhatsApp</a></div></div>
+</section>
+
+<section class="band" id="admin" hidden style="padding-top:0">
+ <div class="adm">
+  <h2 style="font-size:24px">Espace agent · taux du jour</h2>
+  <div id="aOut">
+   <p style="color:var(--mute)">Connectez-vous pour publier le taux. Il s'affiche aussitôt pour tous les clients.</p>
+   <div class="r">
+    <div><label for="em">E-mail</label><input id="em" type="email" autocomplete="email" autocapitalize="off" required></div>
+    <div><label for="pw">Mot de passe</label><input id="pw" type="password" autocomplete="current-password"></div>
+   </div>
+   <button id="login">Se connecter</button> <button id="signup" class="sec">Créer mon compte</button>
+   <p style="margin:14px 0 0"><a href="#admin" id="forgot" style="color:var(--ink);font-weight:600">Mot de passe oublié ?</a></p>
+   <p id="lMsg" role="alert" style="margin:12px 0 0;font-weight:600;min-height:1em"></p>
+   <p style="margin:14px 0 0"><button id="instA" class="sec">Installer l'espace agent</button></p>
+   <p id="iMsg" style="margin:10px 0 0;font-size:14px;color:var(--mute)"></p>
+  </div>
+  <div id="aNew" hidden>
+   <p style="color:var(--mute)">Choisissez un nouveau mot de passe.</p>
+   <div><label for="pw2">Nouveau mot de passe</label><input id="pw2" type="password" autocomplete="new-password"></div>
+   <button id="setpw">Enregistrer le mot de passe</button>
+  </div>
+  <div id="aIn" hidden>
+   <p style="color:var(--mute)">Connecté : <b id="who"></b> · <a href="#admin" id="logout">Se déconnecter</a></p>
+   <p style="margin:0 0 6px"><button id="instB" class="sec" style="margin-top:0">Installer l'espace agent</button></p>
+   <nav class="tabs" id="tabs" role="tablist">
+    <button data-p="new" aria-selected="true">Nouveau</button><button data-p="pay">Payer</button><button data-p="dash">Tableau de bord</button><button data-p="rate">Taux</button><button data-p="tem">Avis</button><button data-p="staff" hidden>Agents</button>
+   </nav>
+   <div class="pane" id="p-new"></div>
+   <div class="pane" id="p-pay" hidden></div>
+   <div class="pane" id="p-dash" hidden></div>
+   <div class="pane" id="p-tem" hidden></div>
+   <div class="pane" id="p-staff" hidden></div>
+   <div class="pane" id="p-rate" hidden>
+   <h3>Taux du jour</h3><p class="sub">Le taux que vous publiez s'affiche tout de suite pour tous les clients.</p>
+   <p id="cur" style="margin:6px 0 0;font-weight:600"></p>
+   <div class="r">
+    <div><label for="r1">1 FCFA = ? RWF</label><input id="r1" inputmode="decimal"></div>
+    <div><label for="r2">1 RWF = ? FCFA</label><input id="r2" inputmode="decimal"></div>
+   </div>
+   <p id="hint" style="color:var(--mute);font-size:14px;margin:10px 0 0">Entrez un taux : l'autre se calcule tout seul. Vous pouvez ensuite le modifier à la main.</p>
+   <button id="save">Publier ce taux</button> <button id="useBnr" class="sec">Revenir au taux BNR</button>
+   </div>
+  </div>
+  <p class="ok" id="ok" style="margin:12px 0 0"></p>
+ </div>
+</section>
+
+<style>
+.inst{position:fixed;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom));z-index:30;max-width:520px;margin:0 auto;background:var(--navy);color:#fff;border-radius:16px;padding:12px 12px 12px 14px;display:flex;align-items:center;gap:12px;box-shadow:0 20px 40px -12px #000a;transform:translateY(140%);transition:transform .45s cubic-bezier(.2,.8,.2,1)}
+.inst.on{transform:none}.inst img{width:44px;height:44px;border-radius:11px;flex:none}
+.inst b{display:block;font:700 15px/1.2 Manrope,sans-serif}.inst span{font-size:13px;color:#b8c0e2}
+.inst .go{margin-inline-start:auto;background:var(--gold);color:var(--navy);border:0;border-radius:10px;min-height:42px;padding:0 14px;font-weight:700;flex:none}
+.inst .x{background:none;border:0;color:#aab3d6;width:36px;height:42px;font-size:22px;flex:none}
+.ios{position:fixed;inset:0;z-index:40;background:#0008;display:flex;align-items:flex-end;justify-content:center}
+.ios[hidden]{display:none}
+.ios>div{background:var(--card);color:var(--ink);width:min(520px,100%);border-radius:20px 20px 0 0;padding:22px 22px calc(22px + env(safe-area-inset-bottom))}
+.ios ol{padding-inline-start:20px;margin:12px 0 16px;display:grid;gap:10px}.ios svg{vertical-align:-4px}
+.ios button{width:100%;min-height:48px;border:0;border-radius:12px;background:var(--navy);color:#fff;font-weight:700}
+.instf{background:none;border:1px solid #ffffff30;color:#d5dbf2;border-radius:99px;padding:8px 14px;min-height:40px;font-weight:600}
+</style>
+<style>
+.agent>*:not(#admin):not(#ios):not(script):not(svg):not(link){display:none!important}
+.wel{position:fixed;inset:0;z-index:50;background:#070c1fcc;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);display:flex;align-items:center;justify-content:center;padding:16px;opacity:0;transition:opacity .3s}
+.wel.on{opacity:1}.wel[hidden]{display:none}
+.wel>div{position:relative;width:min(440px,100%);max-height:calc(100vh - 32px);overflow:auto;background:var(--card);color:var(--ink);border-radius:24px;box-shadow:0 40px 80px -20px #000c;transform:translateY(20px) scale(.97);transition:transform .35s cubic-bezier(.2,.8,.2,1)}
+.wel.on>div{transform:none}
+.wtop{background:linear-gradient(150deg,var(--navy2),var(--navy));color:#fff;padding:22px 22px 20px;border-radius:24px 24px 0 0;position:relative;overflow:hidden}
+.wtop::after{content:"";position:absolute;right:-50px;top:-50px;width:170px;height:170px;border-radius:50%;background:radial-gradient(circle,#f2b70540,transparent 70%)}
+.wbar{display:flex;align-items:center;justify-content:space-between;gap:10px;position:relative;z-index:1;padding-inline-end:48px}
+.wbar .mark{width:34px;height:34px;border-radius:9px}
+.wl{display:flex;border:1px solid #ffffff2a;border-radius:99px;overflow:hidden}
+.wl button{background:none;border:0;color:#c9cfee;padding:6px 11px;min-height:34px;font-weight:600;font-size:13px}.wl button[aria-pressed=true]{background:var(--gold);color:var(--navy)}
+.wx{position:absolute;top:19px;inset-inline-end:14px;z-index:2;width:40px;height:40px;border-radius:50%;border:0;background:#ffffff1a;color:#fff;font-size:22px;line-height:1}
+.wtop h2{font-size:15px;font-weight:600;color:#aab3d6;margin:18px 0 8px;letter-spacing:0;position:relative;z-index:1}
+.wr{display:grid;gap:8px;position:relative;z-index:1}
+.wr div{display:flex;align-items:baseline;justify-content:space-between;gap:10px;background:#ffffff0f;border:1px solid #ffffff1a;border-radius:12px;padding:10px 14px}
+.wr span{color:#c8cfec;font-size:14px;display:flex;align-items:center;gap:8px}.wr span svg{width:20px;height:20px;border-radius:50%}
+.wr b{font:800 24px/1 Manrope,sans-serif;color:var(--gold2)}
+.wsrc{font-size:12.5px;color:#9aa3c7;margin:10px 0 0;position:relative;z-index:1}
+.wbtn{padding:18px 22px 22px;display:grid;gap:10px}
+.wbtn button{display:flex;align-items:center;gap:14px;text-align:start;width:100%;min-height:68px;border-radius:16px;padding:12px 16px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);transition:transform .15s,border-color .2s}
+.wbtn button:hover{border-color:var(--gold);transform:translateY(-1px)}
+.wbtn button.pri{background:var(--gold);border-color:var(--gold);color:var(--navy)}
+.wbtn i{width:44px;height:44px;border-radius:12px;display:grid;place-items:center;flex:none;background:#0b16381a}.wbtn button:not(.pri) i{background:#22b4551f;color:#178a41}
+.wbtn b{display:block;font:700 16px/1.25 Manrope,sans-serif}.wbtn small{display:block;font-size:13px;opacity:.8;margin-top:2px}
+.wbtn .wskip{background:none;border:0;color:var(--mute);font-weight:600;min-height:44px;justify-content:center;padding:0}.wbtn .wskip:hover{transform:none;color:var(--ink)}
+[dir=rtl] .wr b,[dir=rtl] .wr div{direction:ltr}
+</style>
+<div class="wel" id="wel" role="dialog" aria-modal="true" aria-labelledby="wT" hidden><div>
+ <div class="wtop">
+  <button class="wx" id="wX" aria-label="Fermer">×</button>
+  <div class="wbar"><span class="mark"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h13l-3.5-3.5M20 16H7l3.5 3.5" fill="none" stroke="#0b1638" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+   <div class="wl" role="group" aria-label="Langue"><button data-l="fr">FR</button><button data-l="en">EN</button><button data-l="ar" lang="ar">ع</button></div></div>
+  <h2 id="wT" data-t="wT">Taux du jour</h2>
+  <div class="wr">
+   <div><span><svg><use href="#fTD"/></svg>1 FCFA →<svg><use href="#fRW"/></svg></span><b id="wR1"></b></div>
+   <div><span><svg><use href="#fRW"/></svg>1 RWF →<svg><use href="#fTD"/></svg></span><b id="wR2"></b></div>
+  </div>
+  <p class="wsrc" id="wSrc"></p>
+ </div>
+ <div class="wbtn">
+  <button class="pri" id="wSend"><i><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M22 2 11 13M22 2l-7 20-4-9-9-4z"/></svg></i><span><b data-t="wS">Je veux envoyer de l'argent</b><small data-t="wSs">Calculer les frais et le montant reçu</small></span></button>
+  <button id="wGet"><i><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M7 10l5 5 5-5M5 21h14"/></svg></i><span><b data-t="wG">J'ai reçu de l'argent</b><small data-t="wGs">Vérifier avec mon numéro et mon code</small></span></button>
+  <button class="wskip" id="wSkip" data-t="wK">Voir le site</button>
+ </div>
+</div></div>
+
+<div class="inst" id="inst" role="dialog" aria-label="Installer l'application" hidden>
+ <img src="/icons/icon-192.png" alt="">
+ <div><b data-t="iT">Installer Cash Express</b><span data-t="iS">Le calculateur sur votre écran d'accueil</span></div>
+ <button class="go" id="instGo" data-t="iB">Installer</button><button class="x" id="instX" aria-label="Fermer">×</button>
+</div>
+<div class="ios" id="ios" hidden><div>
+ <h3 style="font-size:20px" data-t="oT">Ajouter à l'écran d'accueil</h3>
+ <ol>
+  <li data-t="o1">Touchez le bouton Partager <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M8 7l4-4 4 4M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7"/></svg> du navigateur.</li>
+  <li data-t="o2">Choisissez « Sur l'écran d'accueil ».</li>
+  <li data-t="o3">Touchez « Ajouter ». L'icône Cash Express apparaît comme une application.</li>
+ </ol>
+ <button id="iosOk" data-t="oB">Compris</button>
+</div></div>
+
+<footer><div class="wrap">
+ <span data-t="ft">© Cash Express · Tchad ⇄ Rwanda · Rapidité, Sûreté, Fiabilité</span>
+ <button class="instf" id="instF" hidden data-t="iF">Installer l'application</button>
+</div></footer>
+
+<script>
+{
+/* /agent is the agent dashboard: same file, shown without the public site */
+const AGENT=/\/agent\/?$/.test(location.pathname)||new URLSearchParams(location.search).get("agent")==="1";
+if(AGENT){document.body.classList.add("agent");document.querySelector('link[rel="manifest"]').href="/agent.webmanifest";
+ /* name used when adding to the iPhone home screen from this page */
+ let at=document.querySelector('meta[name="apple-mobile-web-app-title"]');if(!at){at=document.createElement("meta");at.name="apple-mobile-web-app-title";document.head.appendChild(at)}
+ at.content="Agents CX";document.title="Agents CX"}
+const FEES=[[25e3,5e4,2000],[5e4,75e3,2500],[75e3,1e5,5000],[1e5,125e3,5500],[125e3,15e4,6000],[15e4,175e3,7000],[175e3,2e5,9000],[2e5,25e4,10000],[25e4,3e5,10500],[3e5,35e4,11500],[35e4,4e5,12000],[4e5,45e4,14000],[45e4,5e5,15000],[5e5,55e4,16000],[55e4,6e5,17500],[6e5,65e4,20000],[65e4,7e5,21000],[7e5,75e4,22000],[75e4,8e5,23000],[8e5,85e4,25000],[85e4,9e5,26000],[9e5,95e4,27000],[95e4,1e6,30000]];
+const WA={TR:"250784183616",RT:"250784183616"};
+const PEG=655.957;/* 1 EUR = 655.957 FCFA, fixed by treaty */
+/* Latest official BNR rate, built in so the page always opens on the real bank rate; refreshed live from the BNR feed when the site is hosted */
+const BNR={eur:1593.812021,date:"2026-12-11"};
+const fromEur=(eur,date)=>({r1:Math.round(eur/PEG*1e4)/1e4,r2:Math.round(PEG/eur*1e4)/1e4,src:"bnr",date});
+let B=fromEur(BNR.eur,BNR.date),AG=null,R=B;
+const pick=()=>{R=AG&&AG.active?AG:B};
+const SB_URL="https://ihjptvugutknisakfzae.supabase.co",SB_KEY="sb_publishable_uIcHge7ERwDQTUKHf9nNsg_PuJzcTVK";let sb=null;
+/* agent rate first: last one seen on this phone shows instantly, then a direct request refreshes it */
+var READY=false;
+function setAG(row,save){AG=row?{r1:+row.xaf_rwf,r2:+row.rwf_xaf,active:!!row.active,src:"agent",at:row.updated_at}:null;pick();READY=true;
+ if(save)try{localStorage.setItem("cx-ag",JSON.stringify(row||{none:1}))}catch(e){}}
+try{const c=JSON.parse(localStorage.getItem("cx-ag")||"null");if(c)setAG(c.none?null:c,false)}catch(e){}
+fetch(SB_URL+"/rest/v1/rates?id=eq.1&select=xaf_rwf,rwf_xaf,active,updated_at",{headers:{apikey:SB_KEY}})
+ .then(r=>r.ok?r.json():Promise.reject()).then(rows=>{setAG(rows[0]||null,true);calc()}).catch(()=>{});
+setTimeout(()=>{if(!READY){READY=true;calc()}},4000);/* offline: fall back to the bank rate */
+const L={
+fr:{lab:"Vous envoyez",get:"Le bénéficiaire reçoit",fee:"Frais Cash Express",rate:"Taux bancaire",tot:"Total à payer",low:"Montant minimum : 25 000 FCFA. Contactez-nous pour les petits montants.",high:"Au-delà de 1 000 000 FCFA, contactez-nous pour un tarif.",wa:"Envoyer sur WhatsApp",upd:"Taux bancaire mis à jour le ",ex:"Taux d'exemple : l'agent ne l'a pas encore saisi.",msg:"Bonjour Cash Express, je veux envoyer",bnr:"Taux officiel BNR du ",TR:"Tchad → Rwanda",RT:"Rwanda → Tchad"},
+ar:{lab:"أنت ترسل",get:"المستفيد يستلم",fee:"رسوم كاش إكسبريس",rate:"سعر البنك",tot:"المجموع المطلوب دفعه",low:"الحد الأدنى 25 000 فرنك. تواصلوا معنا للمبالغ الصغيرة.",high:"أكثر من 1 000 000 فرنك، تواصلوا معنا.",wa:"أرسل عبر واتساب",upd:"تم تحديث سعر البنك في ",ex:"سعر تقريبي: لم يتم تحديثه بعد.",bnr:"السعر الرسمي للبنك الوطني الرواندي بتاريخ ",msg:"مرحبا كاش إكسبريس، أريد إرسال",TR:"من تشاد إلى رواندا",RT:"من رواندا إلى تشاد"},
+en:{lab:"You send",get:"Recipient gets",fee:"Cash Express fee",rate:"Bank rate",tot:"Total to pay",low:"Minimum amount is 25,000 FCFA. Contact us for smaller amounts.",high:"Above 1,000,000 FCFA, contact us for a rate.",wa:"Send on WhatsApp",upd:"Bank rate updated ",ex:"Sample rate: not yet entered by the agent.",msg:"Hello Cash Express, I want to send",bnr:"Official BNR rate of ",TR:"Chad → Rwanda",RT:"Rwanda → Chad"}};
+const EN={tag:"Fast · Safe · Reliable",n1:"Calculator",n2:"Fees",n3:"Agencies",eb:"Money transfer Chad ⇄ Rwanda · 7 days a week",h1:"Send with confidence. <em>Know exactly</em> what arrives.",lead:"Fee, today's bank rate and the amount received, calculated live. Instant pickup in cash, Airtel Money in Chad or MTN Mobile Money in Rwanda.",imm:"Instant pickup",c1:"Calculate my transfer",c2:"Our agencies",cT:"Transfer calculator",lv:"Today's rate",d1:"Chad → Rwanda",d2:"Rwanda → Chad",s1b:"7 days",s1s:"Open every day",s2b:"Instant",s2s:"Same-day pickup",s3b:"Bank rate",s3s:"Not the Google rate",s4b:"Mobile Money",s4s:"Airtel Money and MTN MoMo",hE:"Simple and transparent",hT:"Three steps, no surprises",a1:"Calculate",a1p:"Pick the direction and type the amount: fee, rate and amount received appear instantly.",a2:"Confirm on WhatsApp",a2p:"One tap sends all the details to our agent, already filled in.",a3:"Recipient collects",a3p:"Cash pickup at the agency, or straight to Airtel Money or MTN Mobile Money.",tE:"Fee schedule",tT:"Clear fees, shown upfront",tS:"Fees depend on the amount sent, in FCFA. Your bracket lights up when you use the calculator.",thA:"Amount sent (FCFA)",thF:"Fee",nb:"Fees may change at any time. Under 25,000 or over 1,000,000 FCFA: <a class=\"wal\" href=\"https://wa.me/250784183616?text=Hello%20Cash%20Express%2C%20\" target=\"_blank\" rel=\"noopener\">contact us on WhatsApp</a>.",gE:"Our agencies",gT:"On both sides of the transfer",gS:"All key cities in Chad, including remote regions through Airtel Money, and Kigali in Rwanda.",aTd:"Bolo neighbourhood, near Nanoui restaurant",aRw:"Kabeza (Escalier), Kigali · Kimironko / Remera",pT:"Cash or Airtel Money",pR:"Cash or MTN Mobile Money",bT:"Ready to send? Message us on WhatsApp.",bB:"Chat on WhatsApp",ft:"© Cash Express · Chad ⇄ Rwanda · Fast, Safe, Reliable",demo:"Prototype: sample rate.",admL:"Agent area",n5:"FAQ",mo:"See all fees",mp:"Directions",mp2:"Directions",cE:"Our rate",cH:"The Cash Express rate, day by day",cS:"The Cash Express rate applied each day over the last 30 days. A day without a new rate keeps the previous day's rate.",fE:"Questions",fH:"Everything you need to know",fS:"Another question? <a class=\"wal\" href=\"https://wa.me/250784183616?text=Hello%20Cash%20Express%2C%20\" target=\"_blank\" rel=\"noopener\">Message us on WhatsApp</a>, we answer 7 days a week.",q1:"How long does a transfer take?",a1x:"Pickup is instant: the recipient can collect the money as soon as the agent has recorded the deposit, 7 days a week.",q2:"What do I need to collect the money?",a2x:"The collection code you got on WhatsApp and an ID document. The agent checks the ID before paying.",q3:"How does the recipient get the money?",a3x:"In Chad, in cash or on Airtel Money. In Rwanda, in cash or on MTN Mobile Money.",q4:"Which rate do you use?",a4x:"Today's bank rate, not Google's. It is shown in the calculator and in the chart above.",q5:"How much can I send?",a5x:"From 25,000 to 1,000,000 FCFA, as in the fee schedule. For another amount, <a class=\"wal\" href=\"https://wa.me/250784183616?text=Hello%20Cash%20Express%2C%20\" target=\"_blank\" rel=\"noopener\">message us on WhatsApp</a>.",q6:"I lost my code. What do I do?",a6x:"<a class=\"wal\" href=\"https://wa.me/250784183616?text=Hello%20Cash%20Express%2C%20I%20lost%20my%20collection%20code.\" target=\"_blank\" rel=\"noopener\">Message the agency on WhatsApp</a> with your phone number. The agent finds the transfer and sends you the code again.",q7:"How do I know the money has arrived?",a7x:"In the \u201cTrack\u201d section, enter your number (sender or recipient) and the code: the amount and its status show straight away.",wT:"Today's rate",wS:"I want to send money",wSs:"Work out the fee and the amount received",wG:"I received money",wGs:"Check with my number and my code",wK:"View the website",n4:"Track",kE:"Tracking",kT:"Has your money arrived?",kS:"Did you send money, or are you expecting some? Enter your phone number and the collection code: you see the amount straight away and whether it has been collected.",kP:"Sender's or recipient's phone number",kC:"Collection code",kB:"Check",iT:"Install Cash Express",iS:"The calculator on your home screen",iB:"Install",iF:"Install the app",iA:"Install on this phone",oT:"Add to Home Screen",o1:"Tap the browser's Share button <svg width=\"18\" height=\"18\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M12 3v12M8 7l4-4 4 4M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7\"/></svg>.",o2:"Choose “Add to Home Screen”.",o3:"Tap “Add”. The Cash Express icon appears like an app.",oB:"Got it",fx:"Excluding fee",fi:"Including fee",tmE:"Testimonials",tmH:"They trust us",tmS:"Customers sending money between Chad and Rwanda share their experience.",tmMore:"Show more reviews",tmF:"Share your experience",tmN:"Your name",tmC:"Country",tmTD:"Chad",tmRW:"Rwanda",tmOt:"Other",tmR:"Your rating",tmM:"Your message",tmB:"Post my review"};
+const AR={tag:"سرعة · أمان · موثوقية",n1:"الحاسبة",n2:"الرسوم",n3:"الوكالات",eb:"تحويل الأموال تشاد ⇄ رواندا · 7 أيام في الأسبوع",h1:"أرسل بثقة. <em>اعرف بالضبط</em> المبلغ الذي يصل.",lead:"الرسوم وسعر البنك لليوم والمبلغ المستلم، محسوبة فوراً. الاستلام فوري نقداً، أو عبر Airtel Money في تشاد أو MTN Mobile Money في رواندا.",imm:"استلام فوري",c1:"احسب تحويلي",c2:"وكالاتنا",cT:"حاسبة التحويل",lv:"سعر اليوم",d1:"تشاد ← رواندا",d2:"رواندا ← تشاد",s1b:"7/7",s1s:"مفتوح كل يوم",s2b:"فوري",s2s:"الاستلام في نفس اليوم",s3b:"سعر البنك",s3s:"وليس سعر جوجل",s4b:"موبايل موني",s4s:"Airtel Money و MTN MoMo",hE:"بسيط وواضح",hT:"ثلاث خطوات، بدون مفاجآت",a1:"احسب",a1p:"اختر الاتجاه واكتب المبلغ: تظهر الرسوم والسعر والمبلغ المستلم فوراً.",a2:"أكّد عبر واتساب",a2p:"بنقرة واحدة تُرسل كل التفاصيل إلى وكيلنا جاهزة.",a3:"المستفيد يستلم",a3p:"استلام نقدي في الوكالة، أو مباشرة على Airtel Money أو MTN Mobile Money.",tE:"جدول الرسوم",tT:"رسوم واضحة ومعروضة مسبقاً",tS:"تعتمد الرسوم على المبلغ المرسل بالفرنك الأفريقي. تضيء شريحتك عند استخدام الحاسبة.",thA:"المبلغ المرسل (فرنك)",thF:"الرسوم",nb:"الرسوم قابلة للتغيير في أي وقت. أقل من 25 000 أو أكثر من 1 000 000 فرنك: <a class=\"wal\" href=\"https://wa.me/250784183616?text=\" target=\"_blank\" rel=\"noopener\">تواصلوا معنا على واتساب</a>.",gE:"وكالاتنا",gT:"حاضرون في البلدين",gS:"جميع المدن الرئيسية في تشاد، بما فيها المناطق البعيدة عبر Airtel Money، وكيغالي في رواندا.",aTd:"حي بولو، قرب مطعم نانوي",aRw:"كابيزا (إسكالييه)، كيغالي · كيميرونكو / ريميرا",pT:"نقداً أو Airtel Money",pR:"نقداً أو MTN Mobile Money",bT:"جاهز للإرسال؟ راسلنا على واتساب.",bB:"تواصل عبر واتساب",ft:"© كاش إكسبريس · تشاد ⇄ رواندا · سرعة، أمان، موثوقية",demo:"",admL:"فضاء الوكيل",n5:"أسئلة",mo:"عرض كل الرسوم",mp:"الاتجاهات",mp2:"الاتجاهات",cE:"سعرنا",cH:"سعر كاش إكسبريس يوماً بيوم",cS:"سعر كاش إكسبريس المطبّق كل يوم خلال 30 يوماً. اليوم الذي لا يُحدَّث فيه السعر يبقى على سعر اليوم السابق.",fE:"أسئلة شائعة",fH:"كل ما تحتاج معرفته",fS:"سؤال آخر؟ <a class=\"wal\" href=\"https://wa.me/250784183616?text=\" target=\"_blank\" rel=\"noopener\">راسلنا على واتساب</a>، نرد 7 أيام في الأسبوع.",q1:"كم يستغرق التحويل؟",a1x:"الاستلام فوري: يمكن للمستفيد سحب المال بمجرد أن يسجل الوكيل الإيداع، 7 أيام في الأسبوع.",q2:"ماذا أحتاج لسحب المال؟",a2x:"رمز الاستلام الذي وصلك على واتساب وبطاقة هوية. يتحقق الوكيل من الهوية قبل الدفع.",q3:"كيف يستلم المستفيد المال؟",a3x:"في تشاد نقداً أو عبر Airtel Money. في رواندا نقداً أو عبر MTN Mobile Money.",q4:"ما السعر الذي تستخدمونه؟",a4x:"سعر البنك لليوم، وليس سعر جوجل. يظهر في الحاسبة وفي الرسم البياني أعلاه.",q5:"كم يمكنني أن أرسل؟",a5x:"من 25 000 إلى 1 000 000 فرنك حسب جدول الرسوم. لمبلغ آخر <a class=\"wal\" href=\"https://wa.me/250784183616?text=\" target=\"_blank\" rel=\"noopener\">راسلنا على واتساب</a>.",q6:"فقدت رمزي، ماذا أفعل؟",a6x:"<a class=\"wal\" href=\"https://wa.me/250784183616?text=\" target=\"_blank\" rel=\"noopener\">راسل الوكالة على واتساب</a> برقم هاتفك. يجد الوكيل التحويل ويرسل لك الرمز مجدداً.",q7:"كيف أعرف أن المال وصل؟",a7x:"في قسم «تتبّع» أدخل رقمك (المرسل أو المستفيد) والرمز: يظهر المبلغ وحالته فوراً.",wT:"سعر اليوم",wS:"أريد إرسال المال",wSs:"احسب الرسوم والمبلغ المستلم",wG:"استلمت مالاً",wGs:"تحقق برقمي ورمزي",wK:"تصفح الموقع",n4:"تتبّع",kE:"التتبّع",kT:"هل وصلت أموالك؟",kS:"هل أرسلت مالاً أو تنتظر استلامه؟ أدخل رقم هاتفك ورمز الاستلام: سترى المبلغ فوراً وهل تم استلامه.",kP:"رقم المرسل أو المستفيد",kC:"رمز الاستلام",kB:"تحقق",iT:"ثبّت كاش إكسبريس",iS:"الحاسبة على شاشتك الرئيسية",iB:"تثبيت",iF:"تثبيت التطبيق",iA:"ثبّت على هذا الهاتف",oT:"أضف إلى الشاشة الرئيسية",o1:"اضغط زر المشاركة <svg width=\"18\" height=\"18\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M12 3v12M8 7l4-4 4 4M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7\"/></svg> في المتصفح.",o2:"اختر «إضافة إلى الشاشة الرئيسية».",o3:"اضغط «إضافة». تظهر أيقونة كاش إكسبريس كتطبيق.",oB:"فهمت",fx:"بدون الرسوم",fi:"الرسوم مشمولة",tmE:"آراء العملاء",tmH:"عملاؤنا يثقون بنا",tmS:"عملاء يرسلون الأموال بين تشاد ورواندا يشاركون تجربتهم.",tmMore:"عرض المزيد",tmF:"شاركنا تجربتك",tmN:"اسمك",tmC:"البلد",tmTD:"تشاد",tmRW:"رواندا",tmOt:"آخر",tmR:"تقييمك",tmM:"رسالتك",tmB:"انشر رأيي"};
+const FR={};document.querySelectorAll("[data-t]").forEach(e=>FR[e.dataset.t]=e.innerHTML);
+let lang="fr",dir="TR",last="send",feeIn=false;
+const $=id=>document.getElementById(id);
+const nf=n=>Math.round(n).toLocaleString("fr-FR").replace(/ | /g," ");
+const parse=v=>Number(String(v).replace(/[^\d]/g,""))||0;
+const idx=x=>FEES.findIndex(([a,b])=>x>=a&&(x<b||(b===1e6&&x<=b)));
+$("tb").innerHTML=FEES.map(([a,b,f])=>`<tr><td class="num">${nf(a)} – ${nf(b)}</td><td class="num">${nf(f)} FCFA</td></tr>`).join("");
+function chips(){const c=dir==="TR"?[50e3,100e3,250e3,500e3]:[100e3,250e3,500e3,1e6];$("chips").innerHTML=c.map(v=>`<button data-v="${v}">${nf(v)}</button>`).join("")}
+function calc(){
+ if(!READY){$("res").innerHTML=`<div class="rl">${L[lang].tot}</div><div class="big">…</div>`;$("rcv").value=$("rcv").value&&last==="get"?$("rcv").value:"";
+  $("wR1").textContent=$("wR2").textContent="…";$("wSrc").textContent="";return}
+ const t=L[lang],tr=dir==="TR",cur=tr?"FCFA":"RWF",oc=tr?"RWF":"FCFA",path=t[dir],rt=tr?R.r1:R.r2;
+ let a,base,net;const feeAt=b=>{const k=idx(b);return k<0?null:FEES[k][2]};
+ if(last==="get"){const g=parse($("rcv").value);net=tr?g/R.r1:g;
+  if(feeIn){let k=-1;for(let j=FEES.length-1;j>=0&&k<0;j--)if(idx(net+FEES[j][2])===j)k=j;base=k<0?net:net+FEES[k][2]}else base=net;
+  a=Math.round(tr?base:base/R.r2);$("amt").value=g?nf(a):""}
+ else{a=parse($("amt").value);base=tr?a:a*R.r2;const f0=feeAt(base);net=feeIn&&f0!=null?base-f0:base;$("rcv").value=a?nf(tr?net*R.r1:net):""}
+ $("cur").textContent=cur;$("cur2").textContent=oc;$("lab").textContent=t.lab;$("lab2").textContent=t.get;
+ const fc=tr?a:a*R.r2,i=idx(fc);
+ [...$("tb").rows].forEach((r,j)=>r.classList.toggle("on",j===i));
+ const loc=lang==="fr"?"fr-FR":lang==="ar"?"ar-TD-u-nu-latn":"en-GB";
+ const rateTxt0=tr?`1 FCFA = ${R.r1.toLocaleString(loc)} RWF`:`1 RWF = ${R.r2.toLocaleString(loc)} FCFA`;
+ const rateTxt=rateTxt0;const upd=R.src==="agent"?t.upd+new Date(R.at).toLocaleString(loc,{day:"numeric",month:"long",hour:"2-digit",minute:"2-digit"}):R.src==="bnr"?t.bnr+new Date(R.date+"T12:00").toLocaleDateString(loc,{day:"numeric",month:"long",year:"numeric"}):R.at?t.upd+new Date(R.at).toLocaleString(loc,{day:"numeric",month:"long",hour:"2-digit",minute:"2-digit"}):t.ex;
+ let h,msg;
+ if(i<0){h=`<div class="rl">${t.tot}</div><div class="big">—</div><div class="warn">${fc<25e3?t.low:t.high}</div>`;msg=`${t.msg} ${nf(a)} ${cur} (${path}).`}
+ else{const f=FEES[i][2],netC=feeIn?fc-f:fc,get=tr?netC*R.r1:netC,feeC=tr?f:f/R.r2,tot=feeIn?a:a+feeC;
+  h=`<div class="rl">${t.tot}</div><div class="big num">${nf(tot)} ${cur}</div><div class="rows"><div><span>${t.lab}</span><span class="num">${nf(a)} ${cur}</span></div><div><span>${t.fee}</span><span class="num">${nf(feeC)} ${cur}</span></div><div><span>${t.rate}</span><span class="num">${rateTxt}</span></div><div><span>${t.get}</span><span class="num">${nf(get)} ${oc}</span></div></div>`;
+  msg=`${t.msg} ${nf(a)} ${cur} (${path}, ${feeIn?t.fi:t.fx}).\n${t.fee}: ${nf(feeC)} ${cur}\n${t.rate}: ${rateTxt}\n${t.get}: ${nf(get)} ${oc}\n${t.tot}: ${nf(tot)} ${cur}`}
+ h+=`<a class="wa" href="https://wa.me/${WA[dir]}?text=${encodeURIComponent(msg)}" target="_blank" rel="noopener"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path fill="#fff" d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2Zm0 18.2a8.2 8.2 0 0 1-4.2-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2Zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8s-.4-.1-.6.1-.6.8-.8 1-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.3-.4.3-.4.7-1.3.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.2 5.2 0 0 0 1.1 2.7 11.8 11.8 0 0 0 4.5 4c1.7.7 2.3.8 3.2.6a2.7 2.7 0 0 0 1.8-1.2 2.2 2.2 0 0 0 .1-1.3c0-.1-.2-.2-.5-.3Z"/></svg>${t.wa}</a><div class="rate">${upd}</div>`;
+ $("res").innerHTML=h;updWel(upd);
+}
+function setFee(v){feeIn=v;$("fX").setAttribute("aria-pressed",!v);$("fI").setAttribute("aria-pressed",v);calc()}
+$("fX").onclick=()=>setFee(false);$("fI").onclick=()=>setFee(true);
+function setDir(d){dir=d;last="send";$("dTR").setAttribute("aria-pressed",d==="TR");$("dRT").setAttribute("aria-pressed",d==="RT");$("amt").value=nf(d==="TR"?100e3:250e3);chips();calc()}
+function setLang(l){lang=l;const h=document.documentElement;h.lang=l;h.dir=l==="ar"?"rtl":"ltr";["fr","en","ar"].forEach(k=>$("l"+k).setAttribute("aria-pressed",k===l));
+ const D=l==="en"?EN:l==="ar"?AR:FR;document.querySelectorAll("[data-t]").forEach(e=>{const v=D[e.dataset.t];if(v!==undefined)e.innerHTML=v});
+ try{localStorage.setItem("cx-lang",l)}catch(e){}calc()}
+$("dTR").onclick=()=>setDir("TR");$("dRT").onclick=()=>setDir("RT");
+
+/* ---- témoignages ---- */
+{const TM={fr:{one:"avis",many:"avis",ok:"Merci ! Votre avis est publié.",pend:"Merci ! Votre avis sera visible après validation.",
+ bad_name:"Entrez votre nom (2 à 60 caractères).",bad_message:"Votre message doit avoir entre 10 et 400 caractères.",bad_rating:"Choisissez une note de 1 à 5 étoiles.",no_links:"Les liens ne sont pas permis dans un avis.",
+ too_many:"Trop d'avis en ce moment, réessayez plus tard.",duplicate:"Cet avis existe déjà.",net:"Envoi impossible. Vérifiez la connexion et réessayez.",empty:"Soyez le premier à laisser un témoignage.",ph:"Racontez comment s'est passé votre transfert…",rate:"Choisissez une note"},
+ en:{one:"review",many:"reviews",ok:"Thank you! Your review is live.",pend:"Thank you! Your review will appear after approval.",
+ bad_name:"Enter your name (2 to 60 characters).",bad_message:"Your message must be 10 to 400 characters.",bad_rating:"Choose a rating from 1 to 5 stars.",no_links:"Links are not allowed in a review.",
+ too_many:"Too many reviews right now, try again later.",duplicate:"This review already exists.",net:"Could not send. Check your connection and try again.",empty:"Be the first to leave a testimonial.",ph:"Tell us how your transfer went…",rate:"Choose a rating"},
+ ar:{one:"رأي",many:"آراء",ok:"شكرًا! تم نشر رأيك.",pend:"شكرًا! سيظهر رأيك بعد المراجعة.",
+ bad_name:"أدخل اسمك (من 2 إلى 60 حرفًا).",bad_message:"يجب أن تتراوح رسالتك بين 10 و400 حرف.",bad_rating:"اختر تقييمًا من 1 إلى 5 نجوم.",no_links:"الروابط غير مسموحة في الرأي.",
+ too_many:"عدد كبير من الآراء الآن، حاول لاحقًا.",duplicate:"هذا الرأي موجود بالفعل.",net:"تعذر الإرسال. تحقق من الاتصال وحاول مجددًا.",empty:"كن أول من يشارك رأيه.",ph:"أخبرنا كيف سار تحويلك…",rate:"اختر تقييمًا"}};
+ const tt=()=>TM[lang]||TM.fr,FL={TD:"🇹🇩",RW:"🇷🇼",other:"🌍"},CN={TD:{fr:"Tchad",en:"Chad",ar:"تشاد"},RW:{fr:"Rwanda",en:"Rwanda",ar:"رواندا"},other:{fr:"",en:"",ar:""}};
+ let TL=[],shown=6,rating=0;
+ const stars=n=>"★".repeat(n)+"<i>"+"★".repeat(5-n)+"</i>";
+ function drawTm(){const L=$("tmList");if(!TL.length){L.innerHTML='<div class="tm-empty">'+esc(tt().empty)+'</div>';$("tmSum").hidden=true;$("tmMore").hidden=true;return}
+  L.innerHTML=TL.slice(0,shown).map(r=>'<article class="tm-card"><div class="tm-st" aria-label="'+r.rating+'/5">'+stars(r.rating)+'</div><p>'+esc(r.message)+'</p><div class="tm-by"><span class="tm-av">'+esc(r.name.trim().charAt(0).toUpperCase())+'</span><div><b>'+esc(r.name)+'</b><small>'+FL[r.country]+" "+esc((CN[r.country]||CN.other)[lang]||"")+'</small></div></div></article>').join("");
+  const avg=TL.reduce((a,r)=>a+r.rating,0)/TL.length;$("tmSum").hidden=false;$("tmSum").innerHTML='<b>★ '+avg.toFixed(1).replace(".",lang==="en"?".":",")+'</b> · '+TL.length+" "+(TL.length>1?tt().many:tt().one);
+  $("tmMore").hidden=TL.length<=shown}
+ function loadTm(){fetch(SB_URL+"/rest/v1/testimonials?select=name,country,rating,message,created_at&status=eq.published&order=created_at.desc&limit=60",{headers:{apikey:SB_KEY}}).then(r=>r.ok?r.json():[]).then(d=>{TL=Array.isArray(d)?d:[];drawTm()}).catch(drawTm)}
+ const sb2=$("tmStars");for(let i=1;i<=5;i++){const b=document.createElement("button");b.type="button";b.textContent="★";b.setAttribute("role","radio");b.setAttribute("aria-label",i+"/5");b.onclick=()=>{rating=i;[...sb2.children].forEach((x,j)=>x.classList.toggle("on",j<i))};sb2.appendChild(b)}
+ $("tmM").addEventListener("input",()=>{$("tmCnt").textContent=$("tmM").value.length});
+ $("tmMore").onclick=()=>{shown+=6;drawTm()};
+ const msg=(t,c)=>{const m=$("tmMsg");m.textContent=t;m.className="tm-msg "+(c||"")};
+ $("tmForm").addEventListener("submit",async e=>{e.preventDefault();if($("tmW").value)return;
+  const name=$("tmN").value.trim(),text=$("tmM").value.trim();
+  if(name.length<2)return msg(tt().bad_name,"err");if(!rating)return msg(tt().bad_rating,"err");if(text.length<10)return msg(tt().bad_message,"err");
+  const b=$("tmGo");b.disabled=true;msg("…");
+  try{const r=await fetch(SB_URL+"/rest/v1/rpc/submit_testimonial",{method:"POST",headers:{apikey:SB_KEY,"Content-Type":"application/json"},body:JSON.stringify({p_name:name,p_country:$("tmC").value,p_rating:rating,p_message:text})});
+   const j=await r.json().catch(()=>null);
+   if(!r.ok){const k=Object.keys(tt()).find(k=>j&&j.message&&String(j.message).includes(k));return msg(k?tt()[k]:tt().net,"err")}
+   msg(j==="pending"?tt().pend:tt().ok,"ok");$("tmN").value=$("tmM").value="";$("tmCnt").textContent=0;rating=0;[...sb2.children].forEach(x=>x.classList.remove("on"));if(j!=="pending")loadTm()}
+  catch(err){msg(tt().net,"err")}finally{b.disabled=false}});
+ const _sl=setLang;setLang=function(l){_sl(l);$("tmM").placeholder=tt().ph;drawTm()};$("tmM").placeholder=tt().ph;
+ loadTm();}
+{const bg=$("bg"),mn=$("mnu");if(bg&&mn){const set=o=>{mn.classList.toggle("on",o);bg.setAttribute("aria-expanded",o)};
+bg.onclick=()=>set(!mn.classList.contains("on"));mn.addEventListener("click",e=>{if(e.target.closest("a"))set(false)});
+document.addEventListener("keydown",e=>{if(e.key==="Escape")set(false)});document.addEventListener("click",e=>{if(!e.target.closest(".nav"))set(false)});
+addEventListener("resize",()=>{if(innerWidth>760)set(false)})}}
+$("lfr").onclick=()=>setLang("fr");$("len").onclick=()=>setLang("en");$("lar").onclick=()=>setLang("ar");
+$("chips").onclick=e=>{const b=e.target.closest("button");if(b){last="send";$("amt").value=nf(+b.dataset.v);calc()}};
+$("amt").addEventListener("input",()=>{last="send";const v=parse($("amt").value);$("amt").value=v?nf(v):"";calc()});
+$("rcv").addEventListener("input",()=>{last="get";const v=parse($("rcv").value);$("rcv").value=v?nf(v):"";calc()});
+$("sw").onclick=()=>{$("sw").classList.toggle("spin");setDir(dir==="TR"?"RT":"TR")};
+function route(){const a=AGENT||location.hash==="#admin";$("admin").hidden=!a;if(a){fill();$("admin").scrollIntoView()}}
+function fill(){$("r1").value=R.r1;$("r2").value=R.r2;own.clear();$("cur").textContent="Taux affiché aux clients : 1 FCFA = "+R.r1+" RWF ("+(R.src==="agent"?"votre taux":"taux BNR")+")"}
+/* typing one rate fills the other with its inverse, until that other one is edited by hand */
+const own=new Set(),num=v=>parseFloat(String(v).replace(",","."));
+const inv=x=>x>0?String(Math.round(1/x*1e4)/1e4):"";
+["r1","r2"].forEach(id=>$(id).addEventListener("input",()=>{own.add(id);$("ok").textContent="";const o=id==="r1"?"r2":"r1";if(!own.has(o))$(o).value=inv(num($(id).value))}));
+const say=(m,e)=>{$("ok").textContent=m;$("ok").classList.toggle("err",!!e)};
+async function loadAgent(){if(!sb)return;const{data}=await sb.from("rates").select("*").eq("id",1).maybeSingle();
+ setAG(data,true);calc();loadCh();if(!$("admin").hidden&&!own.size)fill()}
+let SES=null,RECOV=false,keepIn=false;
+function render(session){SES=session||null;if(RECOV)return;const u=SES&&SES.user;if(!u&&keepIn)return;/* after a login, only a real sign-out may show the login form again */try{u?localStorage.setItem("cx-agent-flag","1"):0}catch(e){}$("aNew").hidden=true;$("aIn").hidden=!u;$("aOut").hidden=!!u;if(u)$("who").textContent=u.email;document.dispatchEvent(new CustomEvent("cx-auth",{detail:u||null}))}
+async function who(){const{data:{session}}=await sb.auth.getSession();render(session)}
+async function publish(active){if(!sb)return say("Connexion au serveur impossible.",1);if(!SES){render(null);return say("Session expirée : reconnectez-vous.",1)}
+ const r1=num($("r1").value),r2=num($("r2").value);if(active&&!(r1>0&&r2>0))return say("Taux invalide.",1);
+ const row=active?{id:1,xaf_rwf:r1,rwf_xaf:r2,active:true}:{id:1,xaf_rwf:AG?AG.r1:B.r1,rwf_xaf:AG?AG.r2:B.r2,active:false};
+ const{error}=await sb.from("rates").upsert(row);
+ if(error)return say(/JWT|expired/i.test(error.message)?"Session expirée : reconnectez-vous.":/row-level|permission|policy/i.test(error.message)?"Ce compte n'est pas autorisé à changer le taux.":"Erreur : "+error.message,1);
+ say(active?"Publié ✓ Tous les clients voient ce taux.":"Le taux BNR est de nouveau affiché ✓");await loadAgent();fill()}
+$("save").onclick=()=>publish(true);$("useBnr").onclick=()=>publish(false);
+function creds(){const e=$("em").value.trim(),p=$("pw").value;if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(e)){say("Entrez une adresse e-mail valide.",1);$("em").focus();return null}if(p.length<6){say("Le mot de passe doit avoir au moins 6 caractères.",1);$("pw").focus();return null}return{email:e,password:p}}
+$("login").onclick=async()=>{
+ const e=$("em").value.trim(),p=$("pw").value;
+ const lsay=(m,err)=>{const l=$("lMsg");l.textContent=m;l.style.color=err?"#b3261e":"#1b7f4b";l.scrollIntoView({block:"nearest",behavior:"smooth"})};
+ if(!sb)return lsay("Connexion au serveur impossible. Rechargez la page.",1);
+ if(!e){$("em").focus();return lsay("Entrez votre adresse e-mail.",1)}
+ if(!p){$("pw").focus();return lsay("Le champ mot de passe est vide. Tapez votre mot de passe puis cliquez Se connecter.",1)}
+ if(p.length<6){$("pw").focus();return lsay("Le mot de passe doit avoir au moins 6 caractères.",1)}
+ const b=$("login");b.disabled=true;lsay("Connexion en cours…");
+ try{/* never fail silently: time out and show the real error */
+  const{data,error}=await Promise.race([sb.auth.signInWithPassword({email:e,password:p}),new Promise((_,rj)=>setTimeout(()=>rj(new Error("Le serveur ne répond pas. Vérifiez la connexion et réessayez.")),15000))]);
+  if(error)return lsay(/confirm/i.test(error.message)?"Confirmez d'abord votre e-mail (lien reçu par e-mail).":"E-mail ou mot de passe incorrect.",1);
+  if(!data||!data.session)return lsay("Connexion refusée par le serveur : rechargez la page et réessayez.",1);
+  $("pw").value="";lsay("Connecté ✓");const L=$("lMsg");L.innerHTML='Connecté ✓ · <a href="/agent" style="color:inherit;text-decoration:underline">Ouvrir le tableau de bord</a>';
+  setTimeout(()=>{if(AGENT)location.reload();else location.assign("/agent/")},600)}
+ catch(err){lsay("Erreur : "+(err&&err.message||err),1)}
+ finally{b.disabled=false}};
+$("signup").onclick=async()=>{if(!sb)return say("Connexion au serveur impossible.",1);const c=creds();if(!c)return;const{error}=await sb.auth.signUp({...c,options:{emailRedirectTo:location.origin+location.pathname}});
+ say(error?"Erreur : "+error.message:"Compte créé. Ouvrez le lien reçu par e-mail, puis connectez-vous.",!!error)};
+$("forgot").onclick=async e=>{e.preventDefault();if(!sb)return say("Connexion au serveur impossible.",1);const em=$("em").value.trim();
+ if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(em)){say("Entrez d'abord votre adresse e-mail ci-dessus.",1);$("em").focus();return}
+ const{error}=await sb.auth.resetPasswordForEmail(em,{redirectTo:location.origin+location.pathname});
+ say(error?"Erreur : "+error.message:"E-mail envoyé. Ouvrez le lien reçu pour choisir un nouveau mot de passe.",!!error)};
+function showNew(){RECOV=true;$("admin").hidden=false;$("aOut").hidden=true;$("aIn").hidden=true;$("aNew").hidden=false;$("admin").scrollIntoView()}
+$("setpw").onclick=async()=>{const p=$("pw2").value;if(p.length<6)return say("Le mot de passe doit avoir au moins 6 caractères.",1);
+ if(!SES)return say("Le lien a expiré : demandez un nouvel e-mail avec « Mot de passe oublié ? ».",1);
+ $("setpw").disabled=true;say("Enregistrement…");const{error}=await sb.auth.updateUser({password:p});$("setpw").disabled=false;
+ if(error)return say("Erreur : "+error.message,1);
+ RECOV=false;$("pw2").value="";history.replaceState(null,"","#admin");render(SES);fill();say("Mot de passe changé ✓ Vous êtes connecté.")};
+$("logout").onclick=async e=>{e.preventDefault();keepIn=false;try{localStorage.removeItem("cx-agent-flag")}catch(e){}await sb.auth.signOut();who();say("")};
+addEventListener("hashchange",route);
+/* ---- welcome popup: today's rate + send / check ---- */
+function updWel(src){const loc=lang==="fr"?"fr-FR":lang==="ar"?"ar-TD-u-nu-latn":"en-GB",f=v=>v.toLocaleString(loc,{maximumFractionDigits:4});
+ $("wR1").textContent=f(R.r1)+" RWF";$("wR2").textContent=f(R.r2)+" FCFA";$("wSrc").textContent=src;
+ document.querySelectorAll(".wl button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.l===lang));if(CH)drawCh();if(MO)$("more").textContent=$("tbx").classList.contains("short")?MO[lang][0]:MO[lang][1]}
+let welPrev=null;
+/* ---- fee table: short on phones ---- */
+var MO={fr:["Voir toute la grille","Réduire la grille"],en:["See all fees","Show fewer"],ar:["عرض كل الرسوم","عرض أقل"]};
+$("more").onclick=()=>{const t=$("tbx");t.classList.toggle("short");$("more").textContent=t.classList.contains("short")?MO[lang][0]:MO[lang][1]};
+/* ---- scroll progress ---- */
+let pt=false;addEventListener("scroll",()=>{if(pt)return;pt=true;requestAnimationFrame(()=>{pt=false;const h=document.documentElement.scrollHeight-innerHeight;$("prog").style.transform=`scaleX(${h>0?Math.min(1,scrollY/h):0})`})},{passive:true});
+/* ---- 30-day official rate chart ---- */
+var CH=null,chDrawn=false,chDir="TR";
+const chLoc=()=>lang==="fr"?"fr-FR":lang==="ar"?"ar-TD-u-nu-latn":"en-GB";
+function drawCh(){const s=$("chS"),W=s.clientWidth,H=s.clientHeight;if(!W||!H||!CH)return;
+ const tr=chDir==="TR",unit=tr?"RWF":"FCFA",val=p=>tr?p.v:p.v2,vs=CH.map(val),lo=Math.min(...vs),hi=Math.max(...vs),pad=(hi-lo)*.15||hi*.01,a=lo-pad,b=hi+pad,L=6,Rr=10,T=18,B=26;
+ const n1=Math.max(1,CH.length-1),one=CH.length===1,X=i=>one?(i?W-Rr:L):L+(W-L-Rr)*i/n1,Y=v=>T+(H-T-B)*(1-(v-a)/(b-a));
+ const line=(one?[CH[0],CH[0]]:CH).map((p,i)=>(i?"L":"M")+X(i).toFixed(1)+" "+Y(val(p)).toFixed(1)).join(" ");
+ const dec=tr?3:4,f=v=>v.toLocaleString(chLoc(),{minimumFractionDigits:dec,maximumFractionDigits:dec}),dt=d=>new Date(d+"T12:00").toLocaleDateString(chLoc(),{day:"numeric",month:"short"});
+ const last=CH[CH.length-1],first=CH[0],ch=one?0:(val(last)-val(first))/val(first)*100;
+ $("chV").textContent=f(val(last))+" "+unit;$("chD").textContent=dt(last.d);
+ const g=$("chG");g.className="chg "+(ch>=0?"up":"dn");g.hidden=one;g.textContent=(ch>=0?"+":"")+ch.toLocaleString(chLoc(),{maximumFractionDigits:1})+" % · "+({fr:CH.length+" j",en:CH.length+" days",ar:CH.length+" يوماً"})[lang];
+ const ticks=W<520?[hi,lo]:[hi,(hi+lo)/2,lo];
+ s.innerHTML=`<defs><linearGradient id="chA" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f2b705" stop-opacity=".35"/><stop offset="1" stop-color="#f2b705" stop-opacity="0"/></linearGradient></defs>`+
+  ticks.map(v=>`<line x1="${L}" x2="${W-Rr}" y1="${Y(v)}" y2="${Y(v)}" stroke="currentColor" stroke-opacity=".1"/><text x="${L}" y="${Y(v)-5}" font-size="11.5" fill="currentColor" fill-opacity=".55">${f(v)}</text>`).join("")+
+  `<path d="${line} L${X(one?1:CH.length-1)} ${H-B} L${X(0)} ${H-B}Z" fill="url(#chA)"/>`+
+  `<path id="chL" d="${line}" fill="none" stroke="#8c1d40" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/>`+
+  CH.map((p,i)=>`<circle cx="${X(i)}" cy="${Y(val(p))}" r="3.4" fill="#8c1d40"/>`).join("")+
+  `<circle cx="${X(one?1:CH.length-1)}" cy="${Y(val(last))}" r="5.5" fill="#f2b705" stroke="#8c1d40" stroke-width="2.5"/>`+
+  (one?"":`<text x="${L}" y="${H-6}" font-size="11.5" fill="currentColor" fill-opacity=".55">${dt(first.d)}</text>`)+`<text x="${W-Rr}" y="${H-6}" font-size="11.5" text-anchor="end" fill="currentColor" fill-opacity=".55">${dt(last.d)}</text>`+
+  `<line id="chX" y1="${T}" y2="${H-B}" stroke="currentColor" stroke-opacity=".35" stroke-dasharray="3 3" visibility="hidden"/><circle id="chP" r="5" fill="#8c1d40" visibility="hidden"/>`;
+ const pl=$("chL");if(!chDrawn&&!matchMedia("(prefers-reduced-motion: reduce)").matches){const n=pl.getTotalLength();pl.style.strokeDasharray=n;pl.style.strokeDashoffset=n;
+  const go=new IntersectionObserver(es=>{if(es[0].isIntersecting){pl.style.transition="stroke-dashoffset 1.6s cubic-bezier(.4,.1,.2,1)";pl.style.strokeDashoffset=0;chDrawn=true;go.disconnect()}},{threshold:.4});go.observe(s)}
+ s.onpointermove=e=>{const r=s.getBoundingClientRect(),i=one?0:Math.max(0,Math.min(CH.length-1,Math.round((e.clientX-r.left-L)/(W-L-Rr)*n1))),p=CH[i],x=X(i),y=Y(val(p));
+  $("chX").setAttribute("x1",x);$("chX").setAttribute("x2",x);$("chX").setAttribute("visibility","visible");$("chP").setAttribute("cx",x);$("chP").setAttribute("cy",y);$("chP").setAttribute("visibility","visible");
+  const t=$("chT");t.textContent=dt(p.d)+" · "+f(val(p))+" "+unit;t.style.left=Math.max(80,Math.min(W-80,x))+"px";t.style.opacity=1};
+ s.onpointerleave=()=>{$("chT").style.opacity=0;$("chX").setAttribute("visibility","hidden");$("chP").setAttribute("visibility","hidden")}}
+["chA1","chA2"].forEach((id,k)=>$(id).onclick=()=>{chDir=k?"RT":"TR";$("chA1").setAttribute("aria-pressed",!k);$("chA2").setAttribute("aria-pressed",!!k);drawCh()});
+let chRO=null,chBusy=false;
+/* each day: the last rate the agent published (carried forward on days without a new one) */
+async function loadCh(){if(chBusy||!sb)return;chBusy=true;try{
+ const{data,error}=await sb.rpc("rate_series",{p_days:30});if(error||!data||!data.length)return;
+ CH=data.map(x=>({d:x.day,v:+x.xaf_rwf,v2:+x.rwf_xaf}));
+ $("taux").hidden=false;requestAnimationFrame(drawCh);if(!chRO){chRO=new ResizeObserver(()=>drawCh());chRO.observe($("chF"))}}catch(e){}finally{chBusy=false}}
+function openWel(){welPrev=document.activeElement;$("wel").hidden=false;document.body.style.overflow="hidden";requestAnimationFrame(()=>$("wel").classList.add("on"));setTimeout(()=>$("wSend").focus(),50)}
+function closeWel(then){const w=$("wel");if(w.hidden)return;w.classList.remove("on");document.body.style.overflow="";
+ setTimeout(()=>{w.hidden=true;if(then)then();else if(welPrev&&welPrev.focus)welPrev.focus();window.dispatchEvent(new Event("cx-wel-closed"))},280)}
+const go=(id,focus)=>()=>closeWel(()=>{const el=$(id);el.scrollIntoView({behavior:"smooth",block:"start"});setTimeout(()=>$(focus).focus({preventScroll:true}),600)});
+$("wSend").onclick=go("calc","amt");$("wGet").onclick=go("suivi","tPhone");
+$("wX").onclick=$("wSkip").onclick=()=>closeWel();
+$("wel").addEventListener("click",e=>{if(e.target.id==="wel")closeWel()});
+document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!$("wel").hidden)closeWel();
+ if(e.key==="Tab"&&!$("wel").hidden){const f=[...$("wel").querySelectorAll("button")],a=f[0],z=f[f.length-1];
+  if(e.shiftKey&&document.activeElement===a){e.preventDefault();z.focus()}else if(!e.shiftKey&&document.activeElement===z){e.preventDefault();a.focus()}}});
+document.querySelectorAll(".wl button").forEach(b=>b.onclick=()=>setLang(b.dataset.l));
+/* ---- install as an app (PWA) ---- */
+const standalone=matchMedia("(display-mode: standalone)").matches||navigator.standalone===true;
+const isIOS=/iphone|ipad|ipod/i.test(navigator.userAgent)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1);
+let deferred=null;const ls=(k,v)=>{try{return v===undefined?localStorage.getItem(k):localStorage.setItem(k,v)}catch(e){return null}};
+function canInstall(){return !standalone&&(deferred||isIOS)}
+function showInstall(){const ok=canInstall();["instF"].forEach(id=>$(id).hidden=!ok);
+ const snooze=+(ls("cx-inst-off")||0);if(ok&&Date.now()-snooze>7*864e5){const bar=()=>{const go=()=>{if(scrollY<innerHeight*1.1)return;removeEventListener("scroll",go);$("inst").hidden=false;setTimeout(()=>$("inst").classList.add("on"),300)};addEventListener("scroll",go,{passive:true});go()};$("wel").hidden?bar():addEventListener("cx-wel-closed",bar,{once:true})}}
+async function doInstall(){if(deferred){deferred.prompt();const r=await deferred.userChoice;deferred=null;hideBar();showInstall();return}if(isIOS)$("ios").hidden=false}
+function hideBar(){$("inst").classList.remove("on");setTimeout(()=>$("inst").hidden=true,450)}
+addEventListener("beforeinstallprompt",e=>{e.preventDefault();deferred=e;showInstall()});
+addEventListener("appinstalled",()=>{deferred=null;hideBar();$("instF").hidden=true;imsg("L'espace agent est installé ✓")});
+/* on iPhone the agent page explains the install straight away */
+if(AGENT&&isIOS&&!standalone)imsg("Pour installer sur iPhone : touchez le bouton Partager (carré avec flèche), puis « Sur l'écran d'accueil ».");
+/* agent app install: the agent area (/agent) has its own manifest, so its install prompt is the right one there */
+function imsg(t){["iMsg","lMsg"].forEach(id=>{const el=$(id);if(el)el.textContent=t})}
+function agentInstall(){
+ if(standalone)return imsg("L'espace agent est déjà installé sur ce téléphone.");
+ if(!AGENT)return location.assign("/agent/");
+ if(deferred)return doInstall();
+ if(isIOS)return $("ios").hidden=false;
+ imsg("Dans le menu du navigateur (⋮), choisissez « Installer l'application » ou « Installer Agents CX ».");
+}
+$("instGo").onclick=doInstall;$("instF").onclick=doInstall;$("instA").onclick=agentInstall;$("instB").onclick=agentInstall;
+$("instX").onclick=()=>{ls("cx-inst-off",Date.now());hideBar()};
+$("iosOk").onclick=()=>{$("ios").hidden=true;hideBar()};$("ios").onclick=e=>{if(e.target.id==="ios")$("ios").hidden=true};
+if(isIOS)showInstall();
+/* the agent's installed app opens straight on the agent area */
+if(standalone&&ls("cx-agent-flag")&&!location.hash)history.replaceState(null,"","#admin");
+if("serviceWorker" in navigator&&location.protocol==="https:")addEventListener("load",()=>navigator.serviceWorker.register("/sw.js").catch(()=>{}));
+/* scroll reveal */
+const io="IntersectionObserver" in window?new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add("in");io.unobserve(e.target)}}),{threshold:.12}):null;
+document.querySelectorAll(".rv").forEach(el=>io?io.observe(el):el.classList.add("in"));
+/* banknote parallax */
+const still=matchMedia("(prefers-reduced-motion: reduce)").matches;
+const notes=[...document.querySelectorAll("#notes svg")],stack=[...document.querySelectorAll("#stack img")],rots=[-8,5,-3];
+let tick=false;
+function par(){tick=false;const y=scrollY;
+ notes.forEach(n=>{const s=+n.dataset.sp;n.style.transform=`translateY(${y*s}px) rotate(calc(var(--r) + ${y*s*.04}deg))`});
+ const st=$("stack");if(st){const r=st.getBoundingClientRect(),p=Math.max(-1,Math.min(1,(innerHeight/2-r.top-r.height/2)/innerHeight));
+  const m=innerWidth<860?.4:1;stack.forEach((n,k)=>n.style.transform=`translate(${p*(k-1)*24*m}px,${-p*k*8*m}px) rotate(${rots[k]+p*(k-1)*4*m}deg)`)}}
+if(!still){addEventListener("scroll",()=>{if(!tick){tick=true;requestAnimationFrame(par)}},{passive:true});par()}
+/* banknote ribbon */
+const RIB=["rwf-5000-stack.webp|cut","xaf-1000.webp","rwf-1000.webp","rwf-2000.webp|cut","rwf-500.webp","xaf-1000.webp","rwf-2000-flat.webp"];
+const one=RIB.map(x=>{const[f,c]=x.split("|");return `<img src="/img/${f}" alt=""${c?' class="cut"':""} loading="lazy">`}).join("");$("rt").innerHTML=one+one;
+/* official bank rate: BNR publishes EUR→RWF; FCFA is pegged to EUR */
+async function bank(){try{const r=await fetch("https://api.frankfurter.dev/v2/providers/bnrrw/rates");if(!r.ok)return;const j=await r.json();
+ const list=Array.isArray(j)?j:(j.rates&&!Array.isArray(j.rates)?Object.entries(j.rates).map(([q,v])=>({base:j.base,quote:q,rate:v,date:j.date})):j.rates||[]);
+ const e=list.find(x=>x.quote==="RWF"&&(x.base||"EUR")==="EUR");if(!(e&&e.rate>0))return;
+ const d=e.date||j.date;if(d<B.date)return;B=fromEur(e.rate,d);pick();calc()}catch(e){}}
+/* public tracking: phone + code */
+const KT={fr:{ok:"Votre argent est prêt",okS:"Présentez ce code et une pièce d'identité à l'agence pour le retirer.",paid:"Déjà retiré",paidS:"Cet argent a été retiré le ",can:"Transfert annulé",canS:"Contactez l'agence sur WhatsApp.",nf:"Aucun transfert trouvé avec ce numéro et ce code. Vérifiez les deux.",many:"Trop d'essais. Réessayez dans une heure.",fill:"Entrez votre numéro et le code.",err:"Connexion impossible. Réessayez.",from:"Envoyé par le numéro se terminant par ",sOk:"L'argent attend le bénéficiaire",sOkS:"Le bénéficiaire (numéro se terminant par {x}) peut le retirer avec ce code et une pièce d'identité.",sPaid:"Le bénéficiaire a retiré l'argent",sPaidS:"Retiré le "},
+en:{ok:"Your money is ready",okS:"Bring this code and an ID to the agency to collect it.",paid:"Already collected",paidS:"This money was collected on ",can:"Transfer cancelled",canS:"Contact the agency on WhatsApp.",nf:"No transfer found with this number and code. Check both.",many:"Too many tries. Try again in an hour.",fill:"Enter your number and the code.",err:"Can't connect. Try again.",from:"Sent from the number ending in ",sOk:"The money is waiting for the recipient",sOkS:"The recipient (number ending in {x}) can collect it with this code and an ID.",sPaid:"The recipient has collected the money",sPaidS:"Collected on "},
+ar:{ok:"أموالك جاهزة",okS:"قدّم هذا الرمز وبطاقة هوية في الوكالة لاستلامها.",paid:"تم الاستلام",paidS:"تم استلام هذا المبلغ في ",can:"تم إلغاء التحويل",canS:"تواصل مع الوكالة عبر واتساب.",nf:"لا يوجد تحويل بهذا الرقم وهذا الرمز. تحقق منهما.",many:"محاولات كثيرة. حاول بعد ساعة.",fill:"أدخل رقمك والرمز.",err:"تعذر الاتصال. حاول مرة أخرى.",from:"أُرسل من الرقم المنتهي بـ ",sOk:"المال في انتظار المستفيد",sOkS:"يمكن للمستفيد (الرقم المنتهي بـ {x}) استلامه بهذا الرمز وبطاقة هوية.",sPaid:"استلم المستفيد المال",sPaidS:"تم الاستلام في "}};
+const esc=v=>String(v).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+$("tForm").addEventListener("submit",async e=>{e.preventDefault();const k=KT[lang],box=$("tRes"),ph=$("tPhone").value.trim(),cd=$("tCode").value.trim().toUpperCase();
+ const show=(cls,html)=>{box.className="tres "+cls;box.innerHTML=html};
+ if(ph.replace(/\D/g,"").length<8||cd.length<5)return show("bad",esc(k.fill));
+ if(!sb)return show("bad",esc(k.err));
+ $("tGo").disabled=true;const{data,error}=await sb.rpc("check_transfer",{p_phone:ph,p_code:cd.startsWith("CX-")?cd:"CX-"+cd.replace(/^CX/,"")});$("tGo").disabled=false;
+ if(error)return show("bad",esc(/too_many/.test(error.message)?k.many:k.err));
+ const t=data&&data[0];if(!t)return show("bad",esc(k.nf));
+ const loc=lang==="fr"?"fr-FR":lang==="ar"?"ar-TD-u-nu-latn":"en-GB",amt=nf(t.amount_receive)+" "+t.currency_receive;
+ const when=t.paid_at?new Date(t.paid_at).toLocaleString(loc,{day:"numeric",month:"long",hour:"2-digit",minute:"2-digit"}):"",end=String(t.other_phone_end||""),
+  sub=s=>`<span style="display:block;margin-top:8px;font-size:13.5px;opacity:.8">${esc(s)}</span>`;
+ if(t.role==="sender"){
+  if(t.status==="available")show("ok",esc(k.sOk)+`<b class="num">${esc(amt)}</b>`+esc(k.sOkS.replace("{x}",end)));
+  else if(t.status==="paid")show("paid",esc(k.sPaid)+`<b class="num">${esc(amt)}</b>`+esc(k.sPaidS+when));}
+ else if(t.status==="available")show("ok",esc(k.ok)+`<b class="num">${esc(amt)}</b>`+esc(k.okS)+(end?sub(k.from+end):""));
+ else if(t.status==="paid")show("paid",esc(k.paid)+`<b class="num">${esc(amt)}</b>`+esc(k.paidS+when));
+ else show("bad",esc(k.can)+". "+`<a class="wal" href="https://wa.me/250784183616?text=${encodeURIComponent("Cash Express : "+cd)}" target="_blank" rel="noopener">${esc(k.canS)}</a>`)});
+window.CX={get sb(){return sb},get ses(){return SES},get R(){return R},nf,parse,num,FEES,say,esc};
+route();chips();
+if(!AGENT&&!location.hash&&!(standalone&&ls("cx-agent-flag")))openWel();
+let sl="fr";try{sl=localStorage.getItem("cx-lang")||"fr"}catch(e){}setLang(["fr","en","ar"].includes(sl)?sl:"fr");
+bank();
+function initSb(){try{if(!window.supabase){loadCh();return}sb=supabase.createClient(SB_URL,SB_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true,storageKey:"cx-agent"}});
+ /* stay logged in: renew the session whenever the page comes back to the screen */
+ const wake=()=>{if(document.visibilityState==="visible"&&SES)sb.auth.getSession().then(({data})=>{if(data.session)render(data.session)}).catch(()=>{})};
+ document.addEventListener("visibilitychange",wake);addEventListener("focus",wake);loadAgent().catch(()=>{});who();sb.auth.onAuthStateChange((ev,session)=>{if(ev==="PASSWORD_RECOVERY"){SES=session||null;setTimeout(showNew,0);return}
+   /* a stale empty read must never log the agent out of the screen: only real sign-outs or the first load do */
+   if(!session&&ev!=="SIGNED_OUT"&&ev!=="INITIAL_SESSION")return;
+   if(ev==="SIGNED_OUT")keepIn=false;
+   SES=session||null;setTimeout(()=>render(session),0)});
+ sb.channel("rate").on("postgres_changes",{event:"*",schema:"public",table:"rates"},()=>loadAgent()).subscribe()}catch(e){}}
+if(window.supabase)initSb();else addEventListener("load",initSb);
+}
+</script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.js" defer></script>
+<script src="/agent.js" defer></script>
 </body>
 </html>

@@ -3,10 +3,10 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<link rel="manifest" href="manifest.webmanifest">
+<link rel="manifest" href="/manifest.webmanifest">
 <meta name="theme-color" content="#0b1638">
-<link rel="icon" type="image/png" href="icons/favicon-32.png">
-<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="icon" type="image/png" href="/icons/favicon-32.png">
+<link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -142,14 +142,14 @@ img{display:block;max-width:100%}
 </style>
 <header class="hero" id="top">
  <div class="notes" id="notes">
-  <img src="img/rwf-5000-stack.webp" alt="" style="width:200px;left:-70px;top:66%;--r:-12deg" data-sp=".18">
-  <img src="img/xaf-1000.webp" alt="" style="width:200px;right:-30px;top:8%;--r:12deg;border-radius:6px" data-sp=".4">
-  <img src="img/rwf-2000.webp" alt="" style="width:230px;left:36%;bottom:2%;--r:6deg;opacity:.55" data-sp=".15">
+  <img src="/img/rwf-5000-stack.webp" alt="" style="width:200px;left:-70px;top:66%;--r:-12deg" data-sp=".18">
+  <img src="/img/xaf-1000.webp" alt="" style="width:200px;right:-30px;top:8%;--r:12deg;border-radius:6px" data-sp=".4">
+  <img src="/img/rwf-2000.webp" alt="" style="width:230px;left:36%;bottom:2%;--r:6deg;opacity:.55" data-sp=".15">
   <svg viewBox="0 0 320 160" style="width:170px;right:28%;top:2%;--r:-10deg;opacity:.35" data-sp=".55"><use href="#nX"/></svg>
  </div>
  <div class="wrap hgrid band" style="padding-top:0;padding-bottom:0">
   <div class="rv htxt">
-   <div class="fan" aria-hidden="true"><img src="img/xaf-1000.webp" alt=""><img src="img/rwf-2000-flat.webp" alt=""><img src="img/rwf-5000-stack.webp" alt=""></div>
+   <div class="fan" aria-hidden="true"><img src="/img/xaf-1000.webp" alt=""><img src="/img/rwf-2000-flat.webp" alt=""><img src="/img/rwf-5000-stack.webp" alt=""></div>
    <span class="eyebrow" data-t="eb">Transfert d'argent Tchad ⇄ Rwanda · 7j/7</span>
    <h1 style="margin-top:14px" data-t="h1">Envoyez en confiance. <em>Sachez exactement</em> ce qui arrive.</h1>
    <p class="lead" data-t="lead">Frais, taux bancaire du jour et montant reçu, calculés en direct. Retrait immédiat en cash, Airtel Money au Tchad ou MTN Mobile Money au Rwanda.</p>
@@ -286,9 +286,9 @@ tbody tr{transition:background .3s}tr.on td{background:#f2b7051f;color:var(--gol
   <div>
    <div class="sh rv"><span class="eyebrow" data-t="tE">Fiche tarifaire</span><h2 data-t="tT">Des frais clairs, affichés à l'avance</h2><p data-t="tS">Les frais dépendent du montant envoyé, en FCFA. Votre tranche s'illumine quand vous utilisez le calculateur.</p></div>
    <div class="stack" id="stack">
-    <img src="img/rwf-500.webp" alt="Billet de 500 FRW" style="top:4%;transform:rotate(-8deg)">
-    <img src="img/xaf-1000.webp" alt="Billet de 1000 FCFA" style="top:24%;transform:rotate(5deg)">
-    <img src="img/rwf-2000-flat.webp" alt="Billet de 2000 FRW" style="top:44%;transform:rotate(-3deg)">
+    <img src="/img/rwf-500.webp" alt="Billet de 500 FRW" style="top:4%;transform:rotate(-8deg)">
+    <img src="/img/xaf-1000.webp" alt="Billet de 1000 FCFA" style="top:24%;transform:rotate(5deg)">
+    <img src="/img/rwf-2000-flat.webp" alt="Billet de 2000 FRW" style="top:44%;transform:rotate(-3deg)">
    </div>
   </div>
   <div class="rv">
@@ -567,7 +567,7 @@ footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:16px}
 </div></div>
 
 <div class="inst" id="inst" role="dialog" aria-label="Installer l'application" hidden>
- <img src="icons/icon-192.png" alt="">
+ <img src="/icons/icon-192.png" alt="">
  <div><b data-t="iT">Installer Cash Express</b><span data-t="iS">Le calculateur sur votre écran d'accueil</span></div>
  <button class="go" id="instGo" data-t="iB">Installer</button><button class="x" id="instX" aria-label="Fermer">×</button>
 </div>
@@ -590,10 +590,10 @@ footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:16px}
 {
 /* /agent is the agent dashboard: same file, shown without the public site */
 const AGENT=/\/agent\/?$/.test(location.pathname)||new URLSearchParams(location.search).get("agent")==="1";
-if(AGENT){document.body.classList.add("agent");document.querySelector('link[rel="manifest"]').href="agent.webmanifest";
+if(AGENT){document.body.classList.add("agent");document.querySelector('link[rel="manifest"]').href="/agent.webmanifest";
  /* name used when adding to the iPhone home screen from this page */
  let at=document.querySelector('meta[name="apple-mobile-web-app-title"]');if(!at){at=document.createElement("meta");at.name="apple-mobile-web-app-title";document.head.appendChild(at)}
- at.content="Agents CX";document.title="Espace agent · Cash Express"}
+ at.content="Agents CX";document.title="Agents CX"}
 const FEES=[[25e3,5e4,2000],[5e4,75e3,2500],[75e3,1e5,5000],[1e5,125e3,5500],[125e3,15e4,6000],[15e4,175e3,7000],[175e3,2e5,9000],[2e5,25e4,10000],[25e4,3e5,10500],[3e5,35e4,11500],[35e4,4e5,12000],[4e5,45e4,14000],[45e4,5e5,15000],[5e5,55e4,16000],[55e4,6e5,17500],[6e5,65e4,20000],[65e4,7e5,21000],[7e5,75e4,22000],[75e4,8e5,23000],[8e5,85e4,25000],[85e4,9e5,26000],[9e5,95e4,27000],[95e4,1e6,30000]];
 const WA={TR:"250784183616",RT:"250784183616"};
 const PEG=655.957;/* 1 EUR = 655.957 FCFA, fixed by treaty */
@@ -830,7 +830,7 @@ $("iosOk").onclick=()=>{$("ios").hidden=true;hideBar()};$("ios").onclick=e=>{if(
 if(isIOS)showInstall();
 /* the agent's installed app opens straight on the agent area */
 if(standalone&&ls("cx-agent-flag")&&!location.hash)history.replaceState(null,"","#admin");
-if("serviceWorker" in navigator&&location.protocol==="https:")addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}));
+if("serviceWorker" in navigator&&location.protocol==="https:")addEventListener("load",()=>navigator.serviceWorker.register("/sw.js").catch(()=>{}));
 /* scroll reveal */
 const io="IntersectionObserver" in window?new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add("in");io.unobserve(e.target)}}),{threshold:.12}):null;
 document.querySelectorAll(".rv").forEach(el=>io?io.observe(el):el.classList.add("in"));
@@ -845,7 +845,7 @@ function par(){tick=false;const y=scrollY;
 if(!still){addEventListener("scroll",()=>{if(!tick){tick=true;requestAnimationFrame(par)}},{passive:true});par()}
 /* banknote ribbon */
 const RIB=["rwf-5000-stack.webp|cut","xaf-1000.webp","rwf-1000.webp","rwf-2000.webp|cut","rwf-500.webp","xaf-1000.webp","rwf-2000-flat.webp"];
-const one=RIB.map(x=>{const[f,c]=x.split("|");return `<img src="img/${f}" alt=""${c?' class="cut"':""} loading="lazy">`}).join("");$("rt").innerHTML=one+one;
+const one=RIB.map(x=>{const[f,c]=x.split("|");return `<img src="/img/${f}" alt=""${c?' class="cut"':""} loading="lazy">`}).join("");$("rt").innerHTML=one+one;
 /* official bank rate: BNR publishes EUR→RWF; FCFA is pegged to EUR */
 async function bank(){try{const r=await fetch("https://api.frankfurter.dev/v2/providers/bnrrw/rates");if(!r.ok)return;const j=await r.json();
  const list=Array.isArray(j)?j:(j.rates&&!Array.isArray(j.rates)?Object.entries(j.rates).map(([q,v])=>({base:j.base,quote:q,rate:v,date:j.date})):j.rates||[]);
@@ -890,6 +890,6 @@ if(window.supabase)initSb();else addEventListener("load",initSb);
 }
 </script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.js" defer></script>
-<script src="agent.js" defer></script>
+<script src="/agent.js" defer></script>
 </body>
 </html>

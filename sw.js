@@ -1,6 +1,6 @@
 /* Cash Express service worker: works offline, never caches live rates or logins */
-const V = "cx-v36";
-const SHELL = ["./", "index.html", "agent.js", "manifest.webmanifest", "agent.webmanifest",
+const V = "cx-v37";
+const SHELL = ["./", "index.html", "agent.js", "manifest.webmanifest", "agent.webmanifest", "agent/",
   "icons/icon-192.png", "icons/icon-512.png", "icons/apple-touch-icon.png",
   "img/rwf-5000-stack.webp", "img/rwf-2000.webp", "img/rwf-2000-flat.webp",
   "img/rwf-1000.webp", "img/rwf-500.webp", "img/xaf-1000.webp"];
@@ -18,8 +18,9 @@ self.addEventListener("fetch", e => {
   if (/supabase\.co$|frankfurter\.dev$/.test(u.hostname)) return;
   // the page itself: network first so updates show at once, cache when offline
   if (r.mode === "navigate") {
-    e.respondWith(fetch(r).then(res => { caches.open(V).then(c => c.put("index.html", res.clone())); return res; })
-      .catch(() => caches.match("index.html")));
+    // keyed by address so the agent page (/agent/) and the public page never overwrite each other
+    e.respondWith(fetch(r).then(res => { if (res.ok) { const cp = res.clone(); caches.open(V).then(c => c.put(r, cp)); } return res; })
+      .catch(() => caches.match(r).then(hit => hit || caches.match(u.pathname.startsWith("/agent") ? "/agent/" : "index.html"))));
     return;
   }
   // images, fonts, scripts: cache first, then network

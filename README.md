@@ -22,3 +22,6 @@ Agents log in at `/#admin` (Supabase Auth; access controlled by the `staff` tabl
 - **Agents** (owner only): add, deactivate or reactivate agents. Owner can also cancel an unpaid transfer and record cash added or taken out.
 
 Customers check a transfer at `/#suivi` with their phone number **and** the code; 5 wrong tries per number lock it for an hour.
+
+## Agent app (/agent/)
+`agent/index.html` is generated from `index.html` by `build-agent.sh` (run automatically by Netlify via `netlify.toml`). It gives /agent/ its own manifest, title and iPhone name so it installs as "Agents CX". After editing `index.html`, run `sh build-agent.sh` and commit both files.
